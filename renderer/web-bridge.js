@@ -78,7 +78,7 @@
 
   const api = {
     // Electron's Claude strip is never sent to a browser.
-    features: Object.freeze({ claude: false }),
+    features: Object.freeze({ claude: false, sshAgent: false }),
     onData: function (cb) { subscribe('sys-data', cb) },
     onClaudeUsage: function () {},
     onClaudeSwap: function () {},

@@ -55,6 +55,13 @@ const activeHosts = []     // validated host entries
 const rawHosts = []        // raw configs (for persistence — no passwords)
 const hostHandles = {}     // { label: stopHandle }
 const hostPasswords = {}   // { label: password } — in memory only, never persisted
+// On Linux with no keyring Electron falls back to the 'basic_text' backend, which
+// encrypts with a hardcoded password. Passwords then stay in memory only.
+function canStorePasswords() {
+  if (!safeStorage.isEncryptionAvailable()) return false
+  if (process.platform === 'linux' && safeStorage.getSelectedStorageBackend() === 'basic_text') return false
+  return true
+}
 let claudeUsageHandle = null
 let claudeSwapHandle = null
 const lastPayloads = {}    // { label: last sys-data payload } — replayed to a browser joining the web view
@@ -178,13 +185,16 @@ function createWindow() {
     height: 680,
     minWidth: 320,
     minHeight: 200,
-    icon: path.join(__dirname, 'assets', 'icon.ico'),
+    icon: path.join(__dirname, 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon.png'),
     webPreferences: {
       preload: PRELOAD,
       contextIsolation: true,
       nodeIntegration: false,
       // Feature flags reach the renderer as preload argv (see CLAUDE_ENABLED).
-      additionalArguments: CLAUDE_ENABLED ? ['--feature-claude'] : [],
+      additionalArguments: [
+        ...(CLAUDE_ENABLED ? ['--feature-claude'] : []),
+        ...(process.env.SSH_AUTH_SOCK ? ['--feature-ssh-agent'] : []),
+      ],
     },
   })
 
@@ -208,7 +218,7 @@ function createWindow() {
     activeHosts.push(...hosts)
 
     // Restore encrypted passwords from saved host entries
-    if (safeStorage.isEncryptionAvailable()) {
+    if (canStorePasswords()) {
       for (const raw of rawHosts) {
         if (raw.encryptedPassword) {
           try {
@@ -308,7 +318,7 @@ ipcMain.handle('add-host', async (_e, config) => {
 
   if (password) {
     hostPasswords[entry.label] = password
-    if (safeStorage.isEncryptionAvailable()) {
+    if (canStorePasswords()) {
       hostData.encryptedPassword = safeStorage.encryptString(password).toString('base64')
     }
   }
@@ -331,7 +341,7 @@ ipcMain.handle('edit-host', async (_e, label, config) => {
   // Update password in memory and persist encrypted copy
   if (password) {
     hostPasswords[entry.label] = password
-    if (safeStorage.isEncryptionAvailable()) {
+    if (canStorePasswords()) {
       const rawIdx = rawHosts.findIndex(r => r.label === label)
       if (rawIdx !== -1) {
         rawHosts[rawIdx].encryptedPassword = safeStorage.encryptString(password).toString('base64')

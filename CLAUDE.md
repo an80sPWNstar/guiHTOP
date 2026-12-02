@@ -295,5 +295,22 @@ guiHTOP's debug server listens on 17590, and only in dev runs (`--dev`, `--debug
 17582 (web view). A port already in use is logged, not thrown. If `/debug/remote` does not answer,
 check what holds 17590 and kill old processes if needed.
 
+### Linux build (AppImage + deb)
+Build in WSL (Ubuntu, Node 22 in `~/.local/bin`, gcc/make/python3 present) from this same checkout:
+`wsl.exe -d Ubuntu -e bash -lc 'cd <path-to-guiHTOP, as a /mnt/ path> && umask 022 && rm -rf node_modules/cpu-features/build /tmp/guihtop-dist /tmp/guihtop-icons && cp -r build/icons /tmp/guihtop-icons && chmod 644 /tmp/guihtop-icons/* && npx electron-builder --linux -c.directories.output=/tmp/guihtop-dist -c.linux.icon=/tmp/guihtop-icons && cp /tmp/guihtop-dist/*.AppImage /tmp/guihtop-dist/*.deb dist/'`.
+Output and icons go through `/tmp` (ext4) because every file on `/mnt/e` reads as mode 777, and the deb
+would install world-writable program files. Check with `dpkg-deb -c` that only 644, 755 and symlinks remain.
+`build.files` excludes the native build folders (`.vcxproj`, `config.gypi`, `.tlog`, `.pdb`, `.deps`),
+which record the local user's paths; only `build/Release/cpufeatures.node` ships.
+`cpu-features` (ssh2's optional native module) keeps whichever platform's build is in `node_modules`:
+electron-builder sees it as already built and skips the rebuild, so a Linux package silently ships the
+Windows DLL unless the build folder is removed first. Back up `node_modules/cpu-features/build` before
+the Linux build and put it back afterwards, or the next Windows build ships the Linux `.so`. Check
+with `file dist/*-unpacked/resources/app.asar.unpacked/node_modules/cpu-features/build/Release/cpufeatures.node`.
+ssh2 loads it inside `try/catch`, so a wrong build only loses cipher ordering, not SSH.
+Run the AppImage in WSLg with `--appimage-extract-and-run`. `desktopName` plus `linux.syncDesktopName`
+keep the window's `WM_CLASS` matched to `guihtop.desktop`. On Linux with no keyring, `canStorePasswords()`
+in `main.js` refuses the `basic_text` backend (a hardcoded key), so passwords stay in memory only.
+
 ### Cross-compile build failure
 `npm run build` from WSL fails with "node-gyp does not support cross-compiling". Use `npm run build:win` instead.

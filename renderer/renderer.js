@@ -95,6 +95,8 @@ skinSelect.addEventListener('change', () => {
 // Off unless main.js was launched with --claude (see CLAUDE_ENABLED there). When off, the
 // toggle and both docks are hidden and nothing subscribes; the code below is otherwise untouched.
 const claudeEnabled = !!(window.guiHTOP.features && window.guiHTOP.features.claude)
+const sshAgentAvailable = !!(window.guiHTOP.features && window.guiHTOP.features.sshAgent)
+if (sshAgentAvailable) document.getElementById('ah-pass').placeholder = 'SSH password (leave blank to use your SSH agent)'
 const claudeTopEl = document.getElementById('claude-strip-top')
 const claudeBottomEl = document.getElementById('claude-strip-bottom')
 const claudeBtn = document.getElementById('claude-toggle')
@@ -615,7 +617,7 @@ mhList.addEventListener('click', async (e) => {
 
     const form = document.createElement('div')
     form.className = 'mh-pass-form'
-    form.innerHTML = `<input type="password" class="modal-input mh-pass-input" placeholder="Enter password" />
+    form.innerHTML = `<input type="password" class="modal-input mh-pass-input" placeholder="${sshAgentAvailable ? 'Password (blank to retry with your SSH agent)' : 'Enter password'}" />
       <button class="modal-btn submit mh-pass-go">Connect</button>`
     row.appendChild(form)
 
@@ -624,7 +626,7 @@ mhList.addEventListener('click', async (e) => {
 
     const submit = async () => {
       const pw = input.value
-      if (!pw) return
+      if (!pw && !sshAgentAvailable) return
       const result = await window.guiHTOP.editHost(label, { password: pw })
       if (result.ok) {
         form.remove()
@@ -656,7 +658,7 @@ ahSubmit.addEventListener('click', async () => {
     ahError.style.display = 'block'
     return
   }
-  if (!password) {
+  if (!password && !sshAgentAvailable) {
     ahError.textContent = 'Password is required'
     ahError.style.display = 'block'
     return

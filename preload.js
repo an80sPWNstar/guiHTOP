@@ -3,6 +3,7 @@ const { contextBridge, ipcRenderer } = require('electron')
 // Flags main.js forwarded via webPreferences.additionalArguments. Plain booleans only.
 const features = Object.freeze({
   claude: process.argv.includes('--feature-claude'),
+  sshAgent: process.argv.includes('--feature-ssh-agent'),
 })
 
 contextBridge.exposeInMainWorld('guiHTOP', {

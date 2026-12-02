@@ -188,9 +188,9 @@ test('connection state drives the offline class', () => {
   assert.deepStrictEqual(b.classRemoves, ['web-offline'])
 })
 
-test('features.claude is false and isWeb is true', () => {
+test('every feature is off and isWeb is true', () => {
   const b = fakeBrowser()
-  assert.deepStrictEqual(plain(b.api.features), { claude: false })
+  assert.deepStrictEqual(plain(b.api.features), { claude: false, sshAgent: false })
   assert.ok(Object.isFrozen(b.api.features))
   assert.strictEqual(b.api.isWeb, true)
 })

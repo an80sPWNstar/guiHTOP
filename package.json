@@ -1,7 +1,14 @@
 {
   "name": "guihtop",
-  "version": "0.6.1",
+  "version": "0.7.1",
   "description": "guiHTOP — a desktop GUI for Linux system monitoring (local + multi-host over SSH)",
+  "author": "an80sPWNstar <41806527+an80sPWNstar@users.noreply.github.com>",
+  "desktopName": "guihtop",
+  "homepage": "https://github.com/an80sPWNstar/guiHTOP",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/an80sPWNstar/guiHTOP.git"
+  },
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -9,6 +16,7 @@
     "build": "electron-builder --win",
     "build:dir": "electron-builder --win --dir",
     "build:win": "powershell.exe -Command \"Set-Location $PWD; npm run build\"",
+    "build:linux": "electron-builder --linux",
     "lint": "eslint .",
     "test": "node --test \"test/**/*.test.js\"",
     "dev:mock": "electron . --dev --mock",
@@ -33,11 +41,27 @@
       "src/**/*",
       "renderer/**/*",
       "styles/**/*",
-      "assets/**/*"
+      "assets/**/*",
+      "!**/node_modules/cpu-features/build/*.{gypi,sln,vcxproj,filters,mk}",
+      "!**/node_modules/cpu-features/build/Makefile",
+      "!**/node_modules/cpu-features/build/deps/**",
+      "!**/node_modules/cpu-features/build/Release/{obj,obj.target,.deps}/**",
+      "!**/node_modules/cpu-features/build/Release/*.{lib,iobj,ipdb,pdb,exp,a}",
+      "!**/node_modules/ssh2/lib/protocol/crypto/build/**"
     ],
     "win": {
       "target": "nsis",
       "icon": "assets/icon.ico"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "icon": "build/icons",
+      "category": "System",
+      "synopsis": "Monitor Linux machines over SSH, htop style",
+      "syncDesktopName": true
     },
     "nsis": {
       "oneClick": true,

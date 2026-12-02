@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>guiHTOP — Terminal H &amp; CPU Die variants</title>
+<style>
+  :root{
+    --bg-app:#060A12;
+    --txt:rgba(255,255,255,.92); --dim:rgba(255,255,255,.45);
+    --border:rgba(255,255,255,.10);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px 28px 64px;background:var(--bg-app);color:var(--txt);
+       font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+  h1{font-size:20px;font-weight:600;letter-spacing:.04em;margin:0 0 4px}
+  p.sub{color:var(--dim);margin:0 0 28px}
+  h2{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+     color:var(--dim);margin:36px 0 14px;border-bottom:1px solid var(--border);padding-bottom:8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px}
+  .card{background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:10px;
+        padding:16px;text-align:center}
+  .card svg{width:132px;height:132px;display:block;margin:0 auto 10px;
+            filter:drop-shadow(0 4px 14px rgba(0,0,0,.55))}
+  .name{font-size:13px;font-weight:600}
+  .note{font-size:11px;color:var(--dim);margin-top:3px;min-height:28px}
+  .sizerow{border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:14px;
+           background:rgba(255,255,255,.02);display:flex;gap:26px;align-items:flex-end}
+  .sizerow .lbl{font-size:12px;font-weight:600;width:150px;align-self:center;text-align:left}
+  .sizerow figure{margin:0;text-align:center}
+  .sizerow figcaption{font-size:10px;color:var(--dim);margin-top:6px}
+  .s16{width:16px;height:16px}.s24{width:24px;height:24px}.s32{width:32px;height:32px}
+  .s48{width:48px;height:48px}.s64{width:64px;height:64px}
+</style>
+</head>
+<body>
+<h1>Terminal H &amp; CPU Die — variants</h1>
+<p class="sub">Same plate and meter ramp as sheet 1. Six takes on each direction.</p>
+
+<h2>Terminal H</h2>
+<div class="grid" id="gridH"></div>
+
+<h2>CPU Die</h2>
+<div class="grid" id="gridD"></div>
+
+<h2>Small-size legibility</h2>
+<div id="sizes"></div>
+
+<script>
+const PLATE = id => `
+  <defs>
+    <linearGradient id="p${id}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0C1424"/><stop offset="1" stop-color="#04070E"/>
+    </linearGradient>
+    <linearGradient id="ramp${id}" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#00D4AA"/><stop offset=".58" stop-color="#F5A623"/>
+      <stop offset="1" stop-color="#FF4757"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="244" height="244" rx="58" fill="url(#p${id})"/>
+  <rect x="6.5" y="6.5" width="243" height="243" rx="57.5" fill="none"
+        stroke="rgba(255,255,255,.10)" stroke-width="1.5"/>`;
+
+/* shared: shell window frame with traffic lights */
+const FRAME = `
+  <rect x="44" y="56" width="168" height="144" rx="16" fill="rgba(255,255,255,.04)"
+        stroke="rgba(255,255,255,.14)" stroke-width="3"/>
+  <path d="M44 82 h168" stroke="rgba(255,255,255,.14)" stroke-width="3"/>
+  <circle cx="62" cy="69" r="4.5" fill="#FF4757"/>
+  <circle cx="78" cy="69" r="4.5" fill="#F5A623"/>
+  <circle cx="94" cy="69" r="4.5" fill="#00D4AA"/>`;
+
+/* ---------- H1: original (sheet 1, #3) ---------- */
+function h1(id){
+  return PLATE(id)+FRAME+`
+    <rect x="82"  y="100" width="17" height="82" rx="6" fill="#00D4AA"/>
+    <rect x="157" y="100" width="17" height="82" rx="6" fill="#00D4AA"/>
+    <rect x="99"  y="132" width="58" height="17" rx="6" fill="#F5A623"/>`;
+}
+
+/* ---------- H2: legs built from meter segments ---------- */
+function h2(id){
+  const seg=[['#00D4AA',1],['#00D4AA',1],['#F5A623',1],['#F5A623',1],['#FF4757',1]];
+  const segR=[['#00D4AA',1],['#00D4AA',1],['#F5A623',1],['dim',0],['dim',0]];
+  let s=PLATE(id)+FRAME;
+  [[82,seg],[157,segR]].forEach(([x,set])=>{
+    set.forEach((c,i)=>{
+      const y=168-i*17;
+      s+=`<rect x="${x}" y="${y}" width="17" height="14" rx="4"
+                fill="${c[1]?c[0]:'rgba(255,255,255,.10)'}"/>`;
+    });
+  });
+  s+=`<rect x="99" y="132" width="58" height="14" rx="5" fill="#F5A623"/>`;
+  return s;
+}
+
+/* ---------- H3: bare letterform, ramp fill, no chrome ---------- */
+function h3(id){
+  return PLATE(id)+`
+    <rect x="62"  y="54" width="32" height="148" rx="11" fill="url(#ramp${id})"/>
+    <rect x="162" y="54" width="32" height="148" rx="11" fill="url(#ramp${id})"/>
+    <rect x="94"  y="112" width="68" height="32" fill="url(#ramp${id})"/>`;
+}
+
+/* ---------- H4: prompt chevron + H + cursor block ---------- */
+function h4(id){
+  return PLATE(id)+`
+    <path d="M56 92 L88 128 L56 164" fill="none" stroke="rgba(255,255,255,.35)"
+          stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="106" y="94" width="18" height="70" rx="6" fill="#00D4AA"/>
+    <rect x="150" y="94" width="18" height="70" rx="6" fill="#00D4AA"/>
+    <rect x="124" y="120" width="26" height="18" fill="#00D4AA"/>
+    <rect x="182" y="94" width="18" height="70" rx="3" fill="#F5A623"/>`;
+}
+
+/* ---------- H5: crossbar is a live trace ---------- */
+function h5(id){
+  return PLATE(id)+FRAME+`
+    <rect x="82"  y="100" width="17" height="82" rx="6" fill="#00D4AA"/>
+    <rect x="157" y="100" width="17" height="82" rx="6" fill="#00D4AA"/>
+    <path d="M97 141 L110 141 L119 116 L130 166 L141 128 L150 141 L159 141"
+          fill="none" stroke="#F5A623" stroke-width="9"
+          stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+/* ---------- H6: right leg is a partially filled gauge ---------- */
+function h6(id){
+  return PLATE(id)+FRAME+`
+    <rect x="82"  y="100" width="17" height="82" rx="6" fill="#00D4AA"/>
+    <rect x="157" y="100" width="17" height="82" rx="6" fill="rgba(255,255,255,.10)"/>
+    <rect x="157" y="132" width="17" height="50" rx="6" fill="#FF4757"/>
+    <rect x="99"  y="132" width="58" height="17" rx="6" fill="#F5A623"/>`;
+}
+
+/* ---------- shared die pins ---------- */
+function pins(count){
+  let s='';
+  for(let i=0;i<count;i++){
+    const o=80+i*22;
+    s+=`<rect x="${o}" y="46" width="10" height="22" rx="4" fill="rgba(255,255,255,.22)"/>
+        <rect x="${o}" y="188" width="10" height="22" rx="4" fill="rgba(255,255,255,.22)"/>
+        <rect x="46" y="${o}" width="22" height="10" rx="4" fill="rgba(255,255,255,.22)"/>
+        <rect x="188" y="${o}" width="22" height="10" rx="4" fill="rgba(255,255,255,.22)"/>`;
+  }
+  return s;
+}
+const DIE = `<rect x="66" y="66" width="124" height="124" rx="18" fill="rgba(255,255,255,.05)"
+                   stroke="rgba(255,255,255,.16)" stroke-width="3"/>`;
+
+/* ---------- D1: original (sheet 1, #6) ---------- */
+function d1(id){
+  let s=PLATE(id)+pins(4)+DIE;
+  const hs=[30,52,72,44], cols=['#00D4AA','#F5A623','#FF4757','#00D4AA'];
+  hs.forEach((h,i)=>{ s+=`<rect x="${84+i*22}" y="${172-h}" width="13" height="${h}" rx="5" fill="${cols[i]}"/>`; });
+  return s;
+}
+
+/* ---------- D2: die with H etched in ---------- */
+function d2(id){
+  return PLATE(id)+pins(4)+DIE+`
+    <rect x="96"  y="90" width="15" height="76" rx="5" fill="#00D4AA"/>
+    <rect x="145" y="90" width="15" height="76" rx="5" fill="#00D4AA"/>
+    <rect x="111" y="120" width="34" height="15" fill="#F5A623"/>`;
+}
+
+/* ---------- D3: die with a ring meter ---------- */
+function d3(id){
+  const r=38, len=2*Math.PI*r;
+  return PLATE(id)+pins(4)+DIE+`
+    <circle cx="128" cy="128" r="${r}" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="16"/>
+    <circle cx="128" cy="128" r="${r}" fill="none" stroke="#00D4AA" stroke-width="16"
+            stroke-linecap="round" stroke-dasharray="${(len*.68).toFixed(1)} ${len.toFixed(1)}"
+            transform="rotate(-90 128 128)"/>
+    <circle cx="128" cy="128" r="13" fill="#F5A623"/>`;
+}
+
+/* ---------- D4: heavy pins, two sides only, bold bars ---------- */
+function d4(id){
+  let s=PLATE(id);
+  [78,120,162].forEach(y=>{
+    s+=`<rect x="34" y="${y}" width="26" height="16" rx="6" fill="rgba(255,255,255,.24)"/>
+        <rect x="196" y="${y}" width="26" height="16" rx="6" fill="rgba(255,255,255,.24)"/>`;
+  });
+  s+=`<rect x="60" y="52" width="136" height="152" rx="22" fill="rgba(255,255,255,.05)"
+            stroke="rgba(255,255,255,.18)" stroke-width="4"/>`;
+  const hs=[46,80,110,68], cols=['#00D4AA','#F5A623','#FF4757','#00D4AA'];
+  hs.forEach((h,i)=>{ s+=`<rect x="${76+i*30}" y="${180-h}" width="20" height="${h}" rx="7" fill="${cols[i]}"/>`; });
+  return s;
+}
+
+/* ---------- D5: no pins, bold bars, max small-size clarity ---------- */
+function d5(id){
+  let s=PLATE(id)+`
+    <rect x="50" y="50" width="156" height="156" rx="28" fill="rgba(255,255,255,.045)"
+          stroke="rgba(255,255,255,.20)" stroke-width="6"/>`;
+  const hs=[44,74,100,60], cols=['#00D4AA','#F5A623','#FF4757','#00D4AA'];
+  hs.forEach((h,i)=>{ s+=`<rect x="${74+i*28}" y="${176-h}" width="20" height="${h}" rx="7" fill="${cols[i]}"/>`; });
+  return s;
+}
+
+/* ---------- D6: per-core heat grid (btop core view) ---------- */
+function d6(id){
+  const heat=[
+    '#00D4AA','#00D4AA','#F5A623','#00D4AA',
+    '#F5A623','#FF4757','#F5A623','#00D4AA',
+    '#00D4AA','#F5A623','#FF4757','#FF4757',
+    '#00D4AA','#00D4AA','#00D4AA','#F5A623'
+  ];
+  let s=PLATE(id)+pins(4)+DIE;
+  heat.forEach((c,i)=>{
+    const x=80+(i%4)*24, y=80+Math.floor(i/4)*24;
+    s+=`<rect x="${x}" y="${y}" width="18" height="18" rx="4" fill="${c}"/>`;
+  });
+  return s;
+}
+
+const H=[
+  {fn:h1,name:'H1 · Window H',     note:'Sheet 1 original. Frame + solid H.'},
+  {fn:h2,name:'H2 · Segment legs',  note:'Legs are meter segments; right leg reads 60%.'},
+  {fn:h3,name:'H3 · Bare letterform',note:'No chrome. Biggest strokes, best at 16 px.'},
+  {fn:h4,name:'H4 · Prompt + cursor',note:'>_ shell prompt. Says terminal without a frame.'},
+  {fn:h5,name:'H5 · Trace crossbar', note:'Crossbar is a live spike. Busy but alive.'},
+  {fn:h6,name:'H6 · Gauge leg',      note:'Right leg fills with load. Same silhouette as H1.'},
+];
+const D=[
+  {fn:d1,name:'D1 · Original die',   note:'Sheet 1 original. 16 thin pins.'},
+  {fn:d2,name:'D2 · Die + H',        note:'Hardware plus the name. Ties to the H set.'},
+  {fn:d3,name:'D3 · Die + ring',     note:'One clear meter. Reads as a dial in a chip.'},
+  {fn:d4,name:'D4 · Heavy pins',     note:'6 fat pins, taller die, bolder bars.'},
+  {fn:d5,name:'D5 · Pinless',        note:'Chip implied by the frame only. Cleanest small.'},
+  {fn:d6,name:'D6 · Core heat grid', note:'16 cores as a heatmap. Most guiHTOP-specific.'},
+];
+
+function fill(elId, set, prefix){
+  const g=document.getElementById(elId);
+  set.forEach((ic,i)=>{
+    const d=document.createElement('div');
+    d.className='card';
+    d.innerHTML=`<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">${ic.fn(prefix+i)}</svg>
+      <div class="name">${ic.name}</div><div class="note">${ic.note}</div>`;
+    g.appendChild(d);
+  });
+}
+fill('gridH',H,'h');
+fill('gridD',D,'d');
+
+const SMALL=[H[2],H[3],H[5],D[4],D[5],D[2]];
+const sizes=[16,24,32,48,64];
+const box=document.getElementById('sizes');
+SMALL.forEach((ic,k)=>{
+  const row=document.createElement('div');
+  row.className='sizerow';
+  let html=`<div class="lbl">${ic.name}</div>`;
+  sizes.forEach(s=>{
+    html+=`<figure><svg class="s${s}" viewBox="0 0 256 256">${ic.fn('sm'+k+'_'+s)}</svg>
+           <figcaption>${s}px</figcaption></figure>`;
+  });
+  row.innerHTML=html;
+  box.appendChild(row);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+{
+  "name": "guihtop",
+  "version": "0.6.1",
+  "description": "guiHTOP — a desktop GUI for Linux system monitoring (local + multi-host over SSH)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder --win",
+    "build:dir": "electron-builder --win --dir",
+    "build:win": "powershell.exe -Command \"Set-Location $PWD; npm run build\"",
+    "lint": "eslint .",
+    "test": "node --test \"test/**/*.test.js\"",
+    "dev:mock": "electron . --dev --mock",
+    "icon": "node design/gen-icon-svg.js && electron design/rasterize-icon.js"
+  },
+  "devDependencies": {
+    "electron": "^43.8.13",
+    "electron-builder": "^26.15.3",
+    "eslint": "^10.8.1",
+    "globals": "^17.11.0"
+  },
+  "dependencies": {
+    "ssh2": "^1.17.0"
+  },
+  "build": {
+    "appId": "com.guihtop.app",
+    "productName": "guiHTOP",
+    "publish": null,
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "renderer/**/*",
+      "styles/**/*",
+      "assets/**/*"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "allowElevation": false,
+      "allowToChangeInstallationDirectory": false,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico"
+    }
+  }
+}

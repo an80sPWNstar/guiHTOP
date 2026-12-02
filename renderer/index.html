@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="../assets/icons/icon-32.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self'; font-src 'self'">
+  <title>guiHTOP</title>
+  <link rel="stylesheet" href="../styles/main.css">
+  <link rel="stylesheet" href="../styles/dash.css">
+  <link rel="stylesheet" href="../styles/app.css">
+  <link rel="stylesheet" href="../styles/phone.css">
+</head>
+<body>
+  <div id="web-offline-banner" class="web-offline-banner">Connection to guiHTOP lost. Retrying…</div>
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="single">Single</button>
+    <button class="tab-btn" data-tab="multi">Multi</button>
+    <select id="skin-select" class="skin-select">
+      <option value="htop">htop + btop</option>
+      <option value="vram">htop + VRAM</option>
+      <option value="bars">Bars</option>
+      <option value="gauges">Gauges</option>
+      <option value="corvette">C4 Corvette</option>
+      <option value="phone">Phone</option>
+    </select>
+    <button id="claude-toggle" class="claude-toggle" title="Toggle Claude usage strip">CLAUDE <span class="cu-arrow"></span></button>
+    <button id="manage-hosts-btn" class="add-host-btn">Manage Hosts</button>
+    <button id="web-indicator" class="web-indicator" hidden></button>
+  </div>
+
+  <div id="claude-strip-top" class="cu-dock cu-dock-top"></div>
+
+  <div id="manage-hosts-modal" class="modal-overlay">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-title">Manage Hosts</div>
+      <div id="mh-list" class="mh-list"></div>
+      <hr class="modal-divider">
+      <button id="mh-add-toggle" class="modal-btn submit btn-block">+ Add Host</button>
+      <div id="mh-add-form">
+        <label class="modal-label">Hostname / IP
+          <input id="ah-host" class="modal-input" placeholder="192.168.1.100" />
+        </label>
+        <label class="modal-label">Username
+          <input id="ah-user" class="modal-input" placeholder="user" />
+        </label>
+        <label class="modal-label">Password
+          <input id="ah-pass" class="modal-input" type="password" placeholder="SSH password" />
+        </label>
+        <label class="modal-label">Port
+          <input id="ah-port" class="modal-input" type="number" value="22" min="1" max="65535" />
+        </label>
+        <label class="modal-label">Label (optional)
+          <input id="ah-label" class="modal-input" placeholder="auto from hostname" />
+        </label>
+        <div id="ah-error" class="modal-error"></div>
+        <div id="ah-fingerprint" class="modal-fingerprint">
+          <div class="fp-title">Unknown Host Key</div>
+          <div class="fp-hash" id="ah-fp-hash"></div>
+          <div class="fp-warning">Verify this fingerprint matches the remote host before accepting.</div>
+        </div>
+        <div class="modal-buttons">
+          <button id="ah-submit" class="modal-btn submit">Add</button>
+        </div>
+      </div>
+      <div class="modal-buttons mt-12">
+        <button id="mh-close" class="modal-btn cancel">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="web-modal" class="modal-overlay">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-title">Web view</div>
+      <div id="web-status-msg" class="web-status-msg"></div>
+      <div id="web-url-list" class="web-url-list"></div>
+      <div id="web-firewall" class="web-firewall" hidden>
+        <div id="web-firewall-msg" class="web-status-msg"></div>
+        <button id="web-firewall-fix" class="modal-btn submit">Allow through firewall</button>
+      </div>
+      <div class="web-note">View only. Anyone on your network can open these addresses. There is no password. They see what this window shows, with program names only (no command-line arguments).</div>
+      <div class="modal-buttons mt-12">
+        <button id="web-close" class="modal-btn cancel">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="panel-single" class="tab-panel active">
+    <select id="host-select" class="host-select"></select>
+    <!-- htop+btop dashboard (default skin) -->
+    <div id="dash-single" class="dash-root"></div>
+    <!-- legacy card skins: bars / gauges / corvette -->
+    <div id="single-sys" class="sys-grid"></div>
+    <button id="single-proc-toggle" class="proc-toggle">Show Processes</button>
+    <div id="single-procs"></div>
+  </div>
+
+  <div id="panel-multi" class="tab-panel">
+    <div id="dash-multi" class="dash-root"></div>
+    <div id="multi-hosts"></div>
+  </div>
+  <div id="panel-phone"><div id="phone-hosts" class="phone-list"></div><div id="phone-detail" class="phone-list" hidden></div></div>
+
+  <div id="claude-strip-bottom" class="cu-dock cu-dock-bottom"></div>
+
+  <div class="status-bar">
+    <span id="status-text">Waiting for data...</span>
+  </div>
+
+  <script src="web-bridge.js"></script>
+  <script src="widgets/dash-graph.js"></script>
+  <script src="widgets/dash-history.js"></script>
+  <script src="widgets/dash-single.js"></script>
+  <script src="widgets/dash-procs.js"></script>
+  <script src="widgets/dash-multi.js"></script>
+  <script src="widgets/sys-card.js"></script>
+  <script src="widgets/sys-card-bars.js"></script>
+  <script src="widgets/sys-card-corvette.js"></script>
+  <script src="widgets/process-table.js"></script>
+  <script src="widgets/claude-usage-strip.js"></script>
+  <script src="widgets/phone-cards.js"></script>
+  <script src="widgets/phone-detail.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+/* guiHTOP — htop+btop dashboard skin */
+
+/* ── Dash root custom properties ────────────────────────── */
+.dash-root {
+  --color-cpu:    #4C9AFF;
+  --color-net-rx: #00D4AA;
+  --color-net-tx: #7EC8E3;
+  --color-disk-r: #FFD60A;
+  --color-disk-w: #FF9500;
+  --mono: 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+}
+
+/* ── Host info strip (OS / kernel / uptime) ────────────── */
+.dash-root .host-strip {
+  display: flex; gap: 22px; align-items: center; flex-wrap: wrap;
+  background: var(--bg-surface); border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 6px 14px; margin-bottom: var(--gap);
+  font-family: var(--mono); font-size: 11px; color: var(--text-secondary);
+}
+.dash-root .host-strip b { color: var(--text-primary); font-weight: 600; }
+.dash-root .host-strip .os-logo { color: var(--color-warning); }
+.dash-root .host-strip .dot { color: var(--text-dim); }
+
+/* ── Drive selector chips ───────────────────────────────── */
+.dash-root .drive-chips { display: flex; gap: 5px; margin-left: 8px; }
+.dash-root .chip {
+  padding: 2px 10px; border-radius: 10px; cursor: pointer;
+  font-family: var(--mono); font-size: 10px;
+  border: 1px solid var(--border-subtle); color: var(--text-secondary);
+  background: transparent;
+}
+.dash-root .chip.active {
+  color: var(--color-disk-r); border-color: rgba(255,214,10,0.4);
+  background: rgba(255,214,10,0.08);
+}
+
+/* ── GPU rows ───────────────────────────────────────────── */
+.dash-root .gpu-body { display: grid; grid-template-columns: 220px 1fr; gap: 14px; align-items: stretch; }
+.dash-root .gpu-body canvas.graph { height: 100%; min-height: 120px; }
+.dash-root .gpu-rows { display: flex; flex-direction: column; gap: 7px; justify-content: center; }
+.dash-root .gpu-row {
+  display: grid; grid-template-columns: 170px 1fr 120px 1fr 130px 52px; gap: 10px;
+  align-items: center; font-family: var(--mono); font-size: 11px;
+}
+.dash-root .gpu-row .gname { color: var(--text-primary); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-root .gpu-row .gnum { text-align: right; color: var(--text-secondary); }
+.dash-root .gpu-temp { text-align: right; font-weight: 700; }
+
+/* ── Card header ────────────────────────────────────────── */
+.dash-root .card-head {
+  display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px;
+}
+.dash-root .card-title {
+  font-size: 11px; font-weight: 700; letter-spacing: 2px;
+  color: var(--text-secondary); text-transform: uppercase;
+}
+.dash-root .card-val {
+  margin-left: auto; font-family: var(--mono); font-size: 15px; font-weight: 600;
+}
+.dash-root .sub { color: var(--text-dim); font-size: 11px; font-family: var(--mono); }
+
+/* ── Canvas graphs ──────────────────────────────────────── */
+.dash-root canvas.graph {
+  width: 100%; height: 52px; display: block;
+  border-radius: var(--radius-sm);
+  background: rgba(0,0,0,0.25);
+  border: 1px solid var(--border-subtle);
+}
+.dash-root .card-cpu canvas.graph { height: 90px; }
+
+/* ── Per-core grid (btop-style meters) ──────────────────── */
+.dash-root .core-grid {
+  display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px;
+  margin-top: 9px;
+}
+.dash-root .core {
+  height: 34px; border-radius: 3px; position: relative;
+  background: rgba(255,255,255,0.04); overflow: hidden;
+  border: 1px solid var(--border-subtle);
+}
+.dash-root .core .fill {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  background: var(--color-cpu); opacity: 0.75;
+  transition: height 0.6s ease;
+}
+.dash-root .core .lbl {
+  position: absolute; top: 1px; left: 0; right: 0; text-align: center;
+  font-size: 8px; color: var(--text-dim); font-family: var(--mono);
+  z-index: 1;
+}
+
+/* ── Memory bars (override main.css bar card skin) ──────── */
+.dash-root .bar-row {
+  display: flex; flex-direction: row; align-items: center;
+  gap: 8px; margin-top: 7px;
+}
+.dash-root .bar-row .lbl {
+  width: 42px; color: var(--text-secondary); font-size: 11px;
+  font-family: var(--mono);
+}
+.dash-root .bar-track {
+  flex: 1; height: 9px; width: auto; border-radius: 4px;
+  background: rgba(255,255,255,0.05); overflow: hidden;
+}
+.dash-root .bar-fill {
+  height: 100%; border-radius: 4px;
+  background: rgba(255,255,255,0.05);
+  transition: none;
+}
+.dash-root .bar-row .num {
+  width: 88px; text-align: right; font-family: var(--mono);
+  font-size: 11px; color: var(--text-secondary);
+}
+
+/* ── Legend ─────────────────────────────────────────────── */
+.dash-root .legend { display: flex; gap: 14px; font-size: 10px; color: var(--text-secondary); font-family: var(--mono); }
+.dash-root .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
+
+/* ── Process toolbar ────────────────────────────────────── */
+.dash-root .proc-toolbar {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+}
+.dash-root .proc-filter {
+  background: rgba(0,0,0,0.3); border: 1px solid var(--border-card);
+  border-radius: var(--radius-sm); color: var(--text-primary);
+  padding: 5px 10px; font-family: var(--mono); font-size: 12px; width: 240px;
+}
+.dash-root .proc-filter::placeholder { color: var(--text-dim); }
+.dash-root .toggle-btn {
+  padding: 4px 12px; border-radius: var(--radius-sm); cursor: pointer;
+  border: 1px solid var(--border-subtle); color: var(--text-secondary);
+  background: transparent; font-size: 11px; font-weight: 600;
+}
+.dash-root .toggle-btn.on { color: var(--color-cpu); border-color: rgba(76,154,255,0.35); background: var(--accent-glow); }
+.dash-root .proc-actions { margin-left: auto; display: flex; gap: 6px; }
+.dash-root .act-btn {
+  padding: 4px 12px; border-radius: var(--radius-sm); cursor: pointer;
+  font-size: 11px; font-weight: 600; border: 1px solid var(--border-card);
+  background: transparent; color: var(--text-secondary);
+}
+.dash-root .act-btn.kill  { color: var(--color-critical); border-color: rgba(255,71,87,0.4); }
+.dash-root .act-btn.nice  { color: var(--color-warning);  border-color: rgba(255,200,87,0.35); }
+.dash-root .act-btn:disabled { opacity: 0.35; cursor: default; }
+
+/* ── Process table ──────────────────────────────────────── */
+.dash-root table.procs { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+.dash-root table.procs th {
+  text-align: left; padding: 5px 8px; font-size: 10px; letter-spacing: 1px;
+  color: var(--text-secondary); border-bottom: 1px solid var(--border-card);
+  cursor: pointer; user-select: none; white-space: nowrap;
+}
+.dash-root table.procs th.sorted { color: var(--color-cpu); }
+.dash-root table.procs td { padding: 4px 8px; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+.dash-root table.procs tr.sel { background: rgba(76,154,255,0.12); outline: 1px solid rgba(76,154,255,0.35); }
+.dash-root table.procs tr.ctx { opacity: 0.6; }
+.dash-root table.procs tr:hover:not(.sel) { background: rgba(255,255,255,0.03); }
+.dash-root td.num { text-align: right; }
+.dash-root .tree { color: var(--text-dim); }
+.dash-root .cmd  { color: var(--text-primary); }
+.dash-root .cmd .args { color: var(--text-dim); }
+.dash-root .state {
+  display: inline-block; min-width: 16px; text-align: center;
+  border-radius: 3px; font-size: 10px; padding: 1px 4px;
+}
+.dash-root .state.R { background: rgba(0,212,170,0.15);  color: var(--color-normal); }
+.dash-root .state.S { background: rgba(255,255,255,0.06); color: var(--text-secondary); }
+.dash-root .state.D { background: rgba(255,71,87,0.15);  color: var(--color-critical); }
+.dash-root .state.Z { background: rgba(255,200,87,0.15); color: var(--color-warning); }
+.dash-root .state.T { background: rgba(255,200,87,0.15); color: var(--color-warning); }
+.dash-root .hi-cpu { color: var(--color-critical); font-weight: 700; }
+.dash-root .md-cpu { color: var(--color-warning); }
+
+/* ── Grid layout ────────────────────────────────────────– */
+.dash-root .dash {
+  display: grid; gap: var(--gap);
+  grid-template-columns: 1.6fr 1fr;
+  grid-template-areas:
+    "cpu   mem"
+    "gpu   gpu"
+    "net   disk"
+    "procs procs";
+}
+.dash-root .card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  padding: 12px 14px;
+  overflow: hidden;
+}
+.dash-root .card-cpu  { grid-area: cpu; }
+.dash-root .card-mem  { grid-area: mem; }
+.dash-root .card-gpu  { grid-area: gpu; }
+.dash-root .card-net  { grid-area: net; }
+.dash-root .card-disk { grid-area: disk; }
+.dash-root .card-procs{ grid-area: procs; }
+
+/* ── Narrow window (< 760px) ────────────────────────────– */
+@media (max-width: 760px) {
+  .dash-root .dash {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "cpu"
+      "mem"
+      "gpu"
+      "net"
+      "disk"
+      "procs";
+  }
+  .dash-root .proc-filter { width: auto; flex: 1; min-width: 150px; }
+  .dash-root .proc-toolbar { flex-wrap: wrap; }
+  .dash-root table.procs { font-size: 11px; }
+  .dash-root table.procs th { font-size: 9px; padding: 4px 6px; }
+  .dash-root table.procs td { padding: 3px 6px; font-size: 10px; }
+  .dash-root .core-grid { grid-template-columns: repeat(8, 1fr); }
+  .dash-root .gpu-body { grid-template-columns: 1fr; }
+  .dash-root .gpu-rows { flex-direction: row; flex-wrap: wrap; gap: 14px; }
+  .dash-root .gpu-row { grid-template-columns: 1fr; gap: 6px; }
+}
+
+/* ── Process table scrolling ────────────────────────────── */
+.dash-root .card-procs { overflow-x: auto; }
+.dash-root table.procs { min-width: 100%; }
+
+/* ── Multi tab grid ────────────────────────────────────── */
+.dash-root .multi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: var(--gap);
+}
+.dash-root .dash.hidden { display: none; }
+.dash-root .host-strip.hidden { display: none; }
+.dash-root .mini-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  padding: 12px 14px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.dash-root .mini-card:hover { border-color: var(--border-hover); }
+.dash-root .mini-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.dash-root .mini-name { font-weight: 700; font-size: 14px; }
+.dash-root .mini-os { font-size: 10px; color: var(--text-dim); font-family: var(--mono); }
+.dash-root .mini-cpu { margin-left: auto; font-family: var(--mono); font-weight: 700; color: var(--color-cpu); }
+.dash-root .mini-card canvas.graph { height: 56px; }
+.dash-root .mini-foot {
+  display: flex; gap: 14px; margin-top: 7px;
+  font-family: var(--mono); font-size: 10px; color: var(--text-secondary);
+}
+.dash-root .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-normal); align-self: center; }
+.dash-root .status-dot.err { background: var(--color-critical); }
+.dash-root .status-dot.wait { background: var(--text-dim); }
+
+/* ── Static colour utilities (CSP-safe: no inline styles) ──– */
+.dash-root .card-val.v-cpu { color: var(--color-cpu); }
+.dash-root .card-val.v-mem { color: var(--color-mem); }
+.dash-root .card-val.v-net { color: var(--color-net-rx); }
+.dash-root .card-val.v-disk { color: var(--color-disk-r); }
+.dash-root .card-val.v-temp { color: var(--color-temp); }
+.dash-root .card-val.v-sm { font-size: 13px; }
+
+/* Legend swatch colours */
+.dash-root .legend i.k-cpu { background: var(--color-cpu); }
+.dash-root .legend i.k-mem { background: var(--color-mem); }
+.dash-root .legend i.k-rx { background: var(--color-net-rx); }
+.dash-root .legend i.k-tx { background: var(--color-net-tx); }
+.dash-root .legend i.k-dr { background: var(--color-disk-r); }
+.dash-root .legend i.k-dw { background: var(--color-disk-w); }
+
+/* Static bar-fill colours */
+.dash-root .bar-fill.f-cpu { background: var(--color-cpu); }
+.dash-root .bar-fill.f-mem { background: var(--color-mem); }
+.dash-root .bar-fill.f-swap { background: var(--color-temp); }
+.dash-root .bar-fill.f-util { background: var(--color-cpu); }
+.dash-root .bar-fill.f-vram { background: var(--color-mem); }
+.dash-root .bar-fill.f-cap { background: var(--color-disk-r); }
+
+/* Threshold state colours (override base colour) */
+.dash-root .bar-fill.warn { background: var(--color-warning) !important; }
+.dash-root .bar-fill.crit { background: var(--color-critical) !important; }
+.dash-root .core .fill.warn { background: var(--color-warning) !important; }
+.dash-root .core .fill.crit { background: var(--color-critical) !important; }
+.dash-root .gpu-temp.ok { color: var(--color-normal); }
+.dash-root .gpu-temp.warn { color: var(--color-warning); }
+.dash-root .gpu-temp.crit { color: var(--color-critical); }
+
+/* Layout utilities */
+.dash-root .card-head.tight { margin-bottom: 10px; }
+.dash-root .sub.center { align-self: center; }
+
+/* ── Utility ────────────────────────────────────────────– */
+.dash-root .hidden { display: none; }
+
+/* ── VRAM holder line (skin: htop + VRAM) ───────────────── */
+.dash-root .gpu-item { display: flex; flex-direction: column; gap: 3px; }
+.dash-root .gpu-holder, .dash-root .holder-strip { display: none; }
+body.skin-vram .dash-root .gpu-holder { display: flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 10px; color: var(--text-secondary); white-space: nowrap; overflow: hidden; }
+body.skin-vram .dash-root .holder-strip { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-subtle); font-family: var(--mono); font-size: 10px; color: var(--text-secondary); }
+.dash-root .gpu-holder .gh-file, .dash-root .holder-strip .hs-model { color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.dash-root .gpu-holder .gh-gb { margin-left: auto; flex-shrink: 0; }
+.dash-root .holder-strip .seg { display: inline-flex; align-items: center; gap: 5px; min-width: 0; }
+.dash-root .hs-label, .dash-root .sep { color: var(--text-dim); }
+.dash-root .badge { font-size: 9px; text-transform: uppercase; letter-spacing: 1px; border: 1px solid currentColor; border-radius: 3px; padding: 0 5px; line-height: 14px; flex-shrink: 0; }
+.dash-root .badge-llm { color: var(--color-util); }
+.dash-root .badge-sd { color: var(--color-mem); }
+.dash-root .badge-other { color: var(--text-secondary); }
+.dash-root .badge-idle { color: var(--text-dim); }

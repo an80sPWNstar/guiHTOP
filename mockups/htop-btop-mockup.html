@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>guiHTOP — htop + btop combined mockup</title>
+<style>
+  :root {
+    --bg-app:       #060A12;
+    --bg-surface:   rgba(255, 255, 255, 0.035);
+    --bg-card:      linear-gradient(145deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0.02) 100%);
+    --accent-glow:  rgba(76, 154, 255, 0.06);
+    --color-cpu:    #4C9AFF;
+    --color-mem:    #F5A623;
+    --color-temp:   #FF4757;
+    --color-net-rx: #00D4AA;
+    --color-net-tx: #7EC8E3;
+    --color-disk-r: #FFD60A;
+    --color-disk-w: #FF9500;
+    --color-normal:   #00D4AA;
+    --color-warning:  #FFC857;
+    --color-critical: #FF4757;
+    --text-primary:   rgba(255, 255, 255, 0.92);
+    --text-secondary: rgba(255, 255, 255, 0.50);
+    --text-dim:       rgba(255, 255, 255, 0.25);
+    --border-subtle: rgba(255, 255, 255, 0.06);
+    --border-card:   rgba(255, 255, 255, 0.10);
+    --border-hover:  rgba(255, 255, 255, 0.18);
+    --radius: 10px;
+    --radius-sm: 6px;
+    --gap: 14px;
+    --shadow-card: 0 2px 12px rgba(0,0,0,0.4), 0 0 1px rgba(255,255,255,0.05) inset;
+    --mono: 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg-app);
+    color: var(--text-primary);
+    font-family: 'Segoe UI', -apple-system, system-ui, sans-serif;
+    font-size: 13px;
+    padding: var(--gap);
+    min-height: 100vh;
+  }
+
+  /* ── App chrome ─────────────────────────────── */
+  .app-header {
+    display: flex; align-items: center; gap: 16px;
+    padding-bottom: var(--gap);
+  }
+  .app-title {
+    font-size: 17px; font-weight: 700; letter-spacing: 3px;
+    color: var(--text-primary);
+  }
+  .app-title span { color: var(--color-cpu); }
+  .tabs { display: flex; gap: 4px; }
+  .tab {
+    padding: 5px 18px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary); cursor: pointer; font-weight: 600;
+  }
+  .tab.active {
+    background: var(--accent-glow); color: var(--color-cpu);
+    border-color: rgba(76,154,255,0.35);
+  }
+  .host-select {
+    margin-left: auto;
+    background: var(--bg-surface); border: 1px solid var(--border-card);
+    color: var(--text-primary); border-radius: var(--radius-sm);
+    padding: 5px 12px; font-family: var(--mono); font-size: 12px;
+  }
+  .badge-mock {
+    font-size: 10px; letter-spacing: 2px; color: var(--text-dim);
+    border: 1px dashed var(--border-card); border-radius: 4px; padding: 3px 8px;
+  }
+
+  /* ── Grid layout ────────────────────────────── */
+  .dash {
+    display: grid; gap: var(--gap);
+    grid-template-columns: 1.6fr 1fr;
+    grid-template-areas:
+      "cpu   mem"
+      "gpu   gpu"
+      "net   disk"
+      "procs procs";
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+    padding: 12px 14px;
+    overflow: hidden;
+  }
+  .card-cpu  { grid-area: cpu; }
+  .card-mem  { grid-area: mem; }
+  .card-gpu  { grid-area: gpu; }
+  .card-net  { grid-area: net; }
+  .card-disk { grid-area: disk; }
+  .card-procs{ grid-area: procs; }
+
+  /* ── Host info strip (OS / kernel / uptime) ── */
+  .host-strip {
+    display: flex; gap: 22px; align-items: center; flex-wrap: wrap;
+    background: var(--bg-surface); border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 6px 14px; margin-bottom: var(--gap);
+    font-family: var(--mono); font-size: 11px; color: var(--text-secondary);
+  }
+  .host-strip b { color: var(--text-primary); font-weight: 600; }
+  .host-strip .os-logo { color: var(--color-warning); }
+  .host-strip .dot { color: var(--text-dim); }
+
+  /* ── Drive selector chips ───────────────────── */
+  .drive-chips { display: flex; gap: 5px; margin-left: 8px; }
+  .chip {
+    padding: 2px 10px; border-radius: 10px; cursor: pointer;
+    font-family: var(--mono); font-size: 10px;
+    border: 1px solid var(--border-subtle); color: var(--text-secondary);
+    background: transparent;
+  }
+  .chip.active {
+    color: var(--color-disk-r); border-color: rgba(255,214,10,0.4);
+    background: rgba(255,214,10,0.08);
+  }
+
+  /* ── GPU rows ───────────────────────────────── */
+  .gpu-body { display: grid; grid-template-columns: 220px 1fr; gap: 14px; align-items: stretch; }
+  .gpu-body canvas.graph { height: 100%; min-height: 120px; }
+  .gpu-rows { display: flex; flex-direction: column; gap: 7px; justify-content: center; }
+  .gpu-row {
+    display: grid; grid-template-columns: 170px 1fr 120px 1fr 130px 52px; gap: 10px;
+    align-items: center; font-family: var(--mono); font-size: 11px;
+  }
+  .gpu-row .gname { color: var(--text-primary); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gpu-row .gnum { text-align: right; color: var(--text-secondary); }
+  .gpu-temp { text-align: right; font-weight: 700; }
+
+  .card-head {
+    display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px;
+  }
+  .card-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 2px;
+    color: var(--text-secondary); text-transform: uppercase;
+  }
+  .card-val {
+    margin-left: auto; font-family: var(--mono); font-size: 15px; font-weight: 600;
+  }
+  .sub { color: var(--text-dim); font-size: 11px; font-family: var(--mono); }
+
+  canvas.graph {
+    width: 100%; height: 90px; display: block;
+    border-radius: var(--radius-sm);
+    background: rgba(0,0,0,0.25);
+    border: 1px solid var(--border-subtle);
+  }
+
+  /* per-core grid (btop-style meters) */
+  .core-grid {
+    display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px;
+    margin-top: 9px;
+  }
+  .core {
+    height: 34px; border-radius: 3px; position: relative;
+    background: rgba(255,255,255,0.04); overflow: hidden;
+    border: 1px solid var(--border-subtle);
+  }
+  .core .fill {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: var(--color-cpu); opacity: 0.75;
+    transition: height 0.6s ease;
+  }
+  .core .lbl {
+    position: absolute; top: 1px; left: 0; right: 0; text-align: center;
+    font-size: 8px; color: var(--text-dim); font-family: var(--mono);
+    z-index: 1;
+  }
+
+  /* mem bars */
+  .bar-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
+  .bar-row .lbl { width: 42px; color: var(--text-secondary); font-size: 11px; font-family: var(--mono); }
+  .bar-track {
+    flex: 1; height: 9px; border-radius: 4px;
+    background: rgba(255,255,255,0.05); overflow: hidden;
+  }
+  .bar-fill { height: 100%; border-radius: 4px; }
+  .bar-row .num { width: 88px; text-align: right; font-family: var(--mono); font-size: 11px; color: var(--text-secondary); }
+
+  .legend { display: flex; gap: 14px; font-size: 10px; color: var(--text-secondary); font-family: var(--mono); }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
+
+  /* ── Process panel (htop layer) ─────────────── */
+  .proc-toolbar {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+  }
+  .proc-filter {
+    background: rgba(0,0,0,0.3); border: 1px solid var(--border-card);
+    border-radius: var(--radius-sm); color: var(--text-primary);
+    padding: 5px 10px; font-family: var(--mono); font-size: 12px; width: 240px;
+  }
+  .proc-filter::placeholder { color: var(--text-dim); }
+  .toggle-btn {
+    padding: 4px 12px; border-radius: var(--radius-sm); cursor: pointer;
+    border: 1px solid var(--border-subtle); color: var(--text-secondary);
+    background: transparent; font-size: 11px; font-weight: 600;
+  }
+  .toggle-btn.on { color: var(--color-cpu); border-color: rgba(76,154,255,0.35); background: var(--accent-glow); }
+  .proc-actions { margin-left: auto; display: flex; gap: 6px; }
+  .act-btn {
+    padding: 4px 12px; border-radius: var(--radius-sm); cursor: pointer;
+    font-size: 11px; font-weight: 600; border: 1px solid var(--border-card);
+    background: transparent; color: var(--text-secondary);
+  }
+  .act-btn.kill  { color: var(--color-critical); border-color: rgba(255,71,87,0.4); }
+  .act-btn.nice  { color: var(--color-warning);  border-color: rgba(255,200,87,0.35); }
+  .act-btn:disabled { opacity: 0.35; cursor: default; }
+
+  table.procs { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; }
+  table.procs th {
+    text-align: left; padding: 5px 8px; font-size: 10px; letter-spacing: 1px;
+    color: var(--text-secondary); border-bottom: 1px solid var(--border-card);
+    cursor: pointer; user-select: none; white-space: nowrap;
+  }
+  table.procs th.sorted { color: var(--color-cpu); }
+  table.procs td { padding: 4px 8px; border-bottom: 1px solid var(--border-subtle); white-space: nowrap; }
+  table.procs tr.sel { background: rgba(76,154,255,0.12); outline: 1px solid rgba(76,154,255,0.35); }
+  table.procs tr:hover:not(.sel) { background: rgba(255,255,255,0.03); }
+  td.num { text-align: right; }
+  .tree { color: var(--text-dim); }
+  .cmd  { color: var(--text-primary); }
+  .cmd .args { color: var(--text-dim); }
+  .state {
+    display: inline-block; min-width: 16px; text-align: center;
+    border-radius: 3px; font-size: 10px; padding: 1px 4px;
+  }
+  .state.R { background: rgba(0,212,170,0.15);  color: var(--color-normal); }
+  .state.S { background: rgba(255,255,255,0.06); color: var(--text-secondary); }
+  .state.D { background: rgba(255,71,87,0.15);  color: var(--color-critical); }
+  .state.Z { background: rgba(255,200,87,0.15); color: var(--color-warning); }
+  .hi-cpu { color: var(--color-critical); font-weight: 700; }
+  .md-cpu { color: var(--color-warning); }
+
+  .footnote {
+    margin-top: var(--gap); font-size: 11px; color: var(--text-dim);
+    display: flex; gap: 24px; flex-wrap: wrap;
+  }
+  .footnote b { color: var(--text-secondary); font-weight: 600; }
+
+  /* ── Multi tab grid ─────────────────────────── */
+  .multi-grid {
+    display: none;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: var(--gap);
+  }
+  .multi-grid.visible { display: grid; }
+  .dash.hidden { display: none; }
+  .host-strip.hidden { display: none; }
+  .mini-card { cursor: pointer; transition: border-color 0.15s; }
+  .mini-card:hover { border-color: var(--border-hover); }
+  .mini-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+  .mini-name { font-weight: 700; font-size: 14px; }
+  .mini-os { font-size: 10px; color: var(--text-dim); font-family: var(--mono); }
+  .mini-cpu { margin-left: auto; font-family: var(--mono); font-weight: 700; color: var(--color-cpu); }
+  .mini-card canvas.graph { height: 56px; }
+  .mini-foot {
+    display: flex; gap: 14px; margin-top: 7px;
+    font-family: var(--mono); font-size: 10px; color: var(--text-secondary);
+  }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-normal); align-self: center; }
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <div class="app-title">gui<span>HTOP</span></div>
+  <div class="tabs">
+    <div class="tab active" id="tabSingle">Single</div>
+    <div class="tab" id="tabMulti">Multi</div>
+  </div>
+  <span class="badge-mock">MOCKUP · FAKE DATA</span>
+  <select class="host-select" id="hostSelect">
+    <option value="llm-server">llm-server (192.168.1.70)</option>
+    <option value="workstation">workstation (192.168.1.100)</option>
+    <option value="homelab-pi">homelab-pi (192.168.1.12)</option>
+  </select>
+</div>
+
+<div class="host-strip" id="hostStrip">
+  <span class="os-logo">⬢</span>
+  <span>OS <b id="hsOs">Ubuntu 24.04.2 LTS</b></span>
+  <span class="dot">·</span>
+  <span>kernel <b id="hsKernel">6.8.0-49-generic</b></span>
+  <span class="dot">·</span>
+  <span>arch <b id="hsArch">x86_64</b></span>
+  <span class="dot">·</span>
+  <span>up <b id="hsUp">14d 6h 22m</b></span>
+  <span class="dot">·</span>
+  <span>ip <b id="hsIp">192.168.1.70</b></span>
+  <span class="dot">·</span>
+  <span>sshd <b style="color:var(--color-normal)">connected</b></span>
+</div>
+
+<div class="dash" id="singleView">
+
+  <!-- CPU: btop layer — history graph + per-core grid -->
+  <div class="card card-cpu">
+    <div class="card-head">
+      <div class="card-title" id="cpuTitle">CPU · Threadripper 3960X</div>
+      <span class="sub" id="loadVal">load 3.42 2.96 2.51</span>
+      <div class="card-val" id="cpuVal" style="color:var(--color-cpu)">38%</div>
+    </div>
+    <canvas class="graph" id="cpuGraph"></canvas>
+    <div class="core-grid" id="coreGrid"></div>
+  </div>
+
+  <!-- MEM: history + bars -->
+  <div class="card card-mem">
+    <div class="card-head">
+      <div class="card-title">Memory</div>
+      <div class="card-val" id="memVal" style="color:var(--color-mem)">21.4G / 31.3G</div>
+    </div>
+    <canvas class="graph" id="memGraph"></canvas>
+    <div class="bar-row"><span class="lbl">mem</span><div class="bar-track"><div class="bar-fill" id="memBar" style="width:68%;background:var(--color-mem)"></div></div><span class="num">68%</span></div>
+    <div class="bar-row"><span class="lbl">swap</span><div class="bar-track"><div class="bar-fill" style="width:4%;background:var(--color-temp)"></div></div><span class="num">0.3G · 4%</span></div>
+  </div>
+
+  <!-- GPU: multi-GPU util/VRAM/temp + aggregate history -->
+  <div class="card card-gpu" id="gpuCard">
+    <div class="card-head">
+      <div class="card-title" id="gpuTitle">GPU · 4 devices</div>
+      <div class="legend">
+        <span><i style="background:var(--color-cpu)"></i>util</span>
+        <span><i style="background:var(--color-mem)"></i>vram</span>
+      </div>
+      <div class="card-val" id="gpuVal" style="color:var(--color-cpu)">avg 74%</div>
+    </div>
+    <div class="gpu-body">
+      <canvas class="graph" id="gpuGraph"></canvas>
+      <div class="gpu-rows" id="gpuRows"></div>
+    </div>
+  </div>
+
+  <!-- NET throughput history -->
+  <div class="card card-net">
+    <div class="card-head">
+      <div class="card-title">Network · enp5s0</div>
+      <div class="legend">
+        <span><i style="background:var(--color-net-rx)"></i>rx</span>
+        <span><i style="background:var(--color-net-tx)"></i>tx</span>
+      </div>
+      <div class="card-val" id="netVal" style="color:var(--color-net-rx);font-size:13px">▼ 42.1 MB/s · ▲ 3.2 MB/s</div>
+    </div>
+    <canvas class="graph" id="netGraph"></canvas>
+  </div>
+
+  <!-- DISK IO history -->
+  <div class="card card-disk">
+    <div class="card-head">
+      <div class="card-title">Disk</div>
+      <div class="drive-chips" id="driveChips"></div>
+      <div class="card-val" id="diskVal" style="color:var(--color-disk-r);font-size:13px">R 180 MB/s · W 64 MB/s</div>
+    </div>
+    <canvas class="graph" id="diskGraph"></canvas>
+    <div class="bar-row"><span class="lbl" id="diskLbl">used</span><div class="bar-track"><div class="bar-fill" id="diskCapBar" style="width:44%;background:var(--color-disk-r)"></div></div><span class="num" id="diskCapNum">412G / 931G</span></div>
+  </div>
+
+  <!-- PROCESSES: htop layer — tree, filter, actions -->
+  <div class="card card-procs">
+    <div class="card-head" style="margin-bottom:10px">
+      <div class="card-title" id="procTitle">Processes · 312 total · 4 running</div>
+    </div>
+    <div class="proc-toolbar">
+      <input class="proc-filter" id="procFilter" placeholder="filter processes…">
+      <button class="toggle-btn on">⌥ Tree</button>
+      <button class="toggle-btn">Threads</button>
+      <div class="proc-actions">
+        <span class="sub" style="align-self:center" id="selLbl">no PID selected</span>
+        <button class="act-btn nice" id="btnNice" disabled>renice</button>
+        <button class="act-btn kill" id="btnKill" disabled>kill…</button>
+      </div>
+    </div>
+    <table class="procs">
+      <thead>
+        <tr>
+          <th>PID</th><th>USER</th>
+          <th class="sorted">CPU% ▼</th><th>MEM%</th><th>RSS</th>
+          <th>STATE</th><th>TIME</th><th>COMMAND</th>
+        </tr>
+      </thead>
+      <tbody id="procBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="multi-grid" id="multiView"></div>
+
+<div class="footnote">
+  <span><b>btop layer:</b> scrolling history graphs (CPU/mem/net/disk), per-core meter grid, auto-scaling throughput</span>
+  <span><b>htop layer:</b> process tree (ppid), live filter, sortable columns, kill/renice on selected PID over SSH</span>
+  <span><b>new:</b> OS/kernel/uptime strip · per-drive chips (IO + capacity) · multi-GPU via nvidia-smi (util/VRAM/temp)</span>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const HIST = 120;
+
+  function series(base, jitter, spikeEvery) {
+    const a = [];
+    let v = base;
+    for (let i = 0; i < HIST; i++) {
+      v += (Math.random() - 0.5) * jitter;
+      if (spikeEvery && i % spikeEvery === Math.floor(spikeEvery / 2)) v += jitter * 3;
+      v = Math.max(2, Math.min(98, v));
+      a.push(v);
+    }
+    return a;
+  }
+
+  function push(arr, jit) {
+    let v = arr[arr.length - 1] + (Math.random() - 0.5) * jit;
+    v = Math.max(2, Math.min(98, v));
+    arr.push(v); arr.shift();
+    return v;
+  }
+
+  function drawGraph(canvas, layers) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+    ctx.lineWidth = 1;
+    [0.25, 0.5, 0.75].forEach(f => {
+      ctx.beginPath(); ctx.moveTo(0, h * f); ctx.lineTo(w, h * f); ctx.stroke();
+    });
+    layers.forEach(({ data, color }) => {
+      const step = w / (HIST - 1);
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      data.forEach((v, i) => ctx.lineTo(i * step, h - (v / 100) * h));
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      const g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, color + '55');
+      g.addColorStop(1, color + '08');
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.beginPath();
+      data.forEach((v, i) => i ? ctx.lineTo(i * step, h - (v / 100) * h) : ctx.moveTo(0, h - (v / 100) * h));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    });
+  }
+
+  /* ── Host data model ─────────────────────────── */
+  const HOSTS = {
+    'llm-server': {
+      ip: '192.168.1.70', os: 'Ubuntu 24.04.2 LTS', kernel: '6.8.0-49-generic', arch: 'x86_64',
+      up: '14d 6h 22m', cpuModel: 'Threadripper 3960X', cores: 24, cpuBase: 38,
+      load: '3.42 2.96 2.51', memTotal: 31.3, memBase: 66, procMeta: '312 total · 4 running',
+      drives: {
+        nvme0n1: { rMul: 6,   wMul: 5,   cap: '412G / 931G',  capPct: 44 },
+        sda:     { rMul: 1.4, wMul: 2.2, cap: '2.8T / 3.6T',  capPct: 78 },
+        md0:     { rMul: 9,   wMul: 7,   cap: '6.1T / 14.5T', capPct: 42 },
+      },
+      gpus: [
+        { name: 'RTX 2080 Super', vramUsed: 5.6,  vramTotal: 8,  util: 12, temp: 47 },
+        { name: 'Tesla P100 #1',  vramUsed: 15.0, vramTotal: 16, util: 82, temp: 68 },
+        { name: 'Tesla P100 #2',  vramUsed: 15.1, vramTotal: 16, util: 79, temp: 71 },
+        { name: 'Tesla P100 #3',  vramUsed: 14.7, vramTotal: 16, util: 84, temp: 66 },
+      ],
+      procs: [
+        { pid: 1244,  user: 'root',  cpu: 0.1,    mem: 0.1,  rss: '42M',  st: 'S', time: '12:04',   tree: '',            cmd: 'sshd',           args: '-D' },
+        { pid: 38017, user: 'dev', cpu: 0.0,    mem: 0.0,  rss: '9M',   st: 'S', time: '0:02',    tree: '└─ ',         cmd: 'bash',           args: '' },
+        { pid: 41772, user: 'dev', cpu: 1487.3, mem: 61.2, rss: '29.1G',st: 'R', time: '6:12:44', tree: '   └─ ', cmd: 'llama-server', args: '--model Qwen3.6-35B-A3B-Q8_0.gguf --ctx-size 65536' },
+        { pid: 41780, user: 'dev', cpu: 96.4,   mem: 0.2,  rss: '88M',  st: 'R', time: '0:38:12', tree: '      ├─ ', cmd: 'llama-server', args: '[worker]' },
+        { pid: 41781, user: 'dev', cpu: 94.8,   mem: 0.2,  rss: '88M',  st: 'R', time: '0:37:55', tree: '      └─ ', cmd: 'llama-server', args: '[worker]' },
+        { pid: 40233, user: 'dev', cpu: 2.1,    mem: 1.4,  rss: '690M', st: 'D', time: '0:04:01', tree: '',            cmd: 'llama-quantize', args: 'out.gguf Q8_0' },
+        { pid: 39990, user: 'dev', cpu: 0.0,    mem: 0.0,  rss: '0K',   st: 'Z', time: '0:00',    tree: '',            cmd: 'llama-bench',    args: '<defunct>' },
+      ],
+    },
+    'workstation': {
+      ip: '192.168.1.100', os: 'Ubuntu 22.04.5 LTS', kernel: '5.15.167-wsl2', arch: 'x86_64',
+      up: '2d 11h 03m', cpuModel: 'Ryzen 9 5950X', cores: 32, cpuBase: 52,
+      load: '9.10 7.87 6.66', memTotal: 64, memBase: 47, procMeta: '287 total · 3 running',
+      drives: {
+        nvme0n1: { rMul: 7,   wMul: 6,   cap: '1.1T / 1.8T', capPct: 61 },
+        sdb:     { rMul: 2.1, wMul: 1.8, cap: '7.9T / 9.1T', capPct: 87 },
+      },
+      gpus: [
+        { name: 'RTX 4090', vramUsed: 21.3, vramTotal: 24, util: 91, temp: 74 },
+      ],
+      procs: [
+        { pid: 902,   user: 'root',  cpu: 0.1,    mem: 0.0,  rss: '38M',  st: 'S', time: '4:11',    tree: '',    cmd: 'sshd',         args: '-D' },
+        { pid: 22140, user: 'dev', cpu: 1180.6, mem: 44.8, rss: '28.7G',st: 'R', time: '9:41:02', tree: '└─ ', cmd: 'llama-server', args: '--model Qwen3.6-27B-Q8_0.gguf --ctx-size 131072 --draft mtp' },
+        { pid: 18333, user: 'dev', cpu: 74.2,   mem: 9.1,  rss: '5.8G', st: 'R', time: '2:03:17', tree: '',    cmd: 'python3',      args: 'ComfyUI/main.py --listen' },
+        { pid: 25012, user: 'dev', cpu: 3.4,    mem: 1.9,  rss: '1.2G', st: 'S', time: '0:22:40', tree: '',    cmd: 'node',         args: 'code-server' },
+        { pid: 26881, user: 'dev', cpu: 12.0,   mem: 0.3,  rss: '190M', st: 'D', time: '0:01:12', tree: '',    cmd: 'rsync',        args: '-a /mnt/e/models backup/' },
+      ],
+    },
+    'homelab-pi': {
+      ip: '192.168.1.12', os: 'Debian 12 (bookworm)', kernel: '6.6.31-rpi', arch: 'aarch64',
+      up: '87d 19h 40m', cpuModel: 'BCM2712 (Pi 5)', cores: 4, cpuBase: 11,
+      load: '0.22 0.18 0.10', memTotal: 8, memBase: 28, procMeta: '141 total · 1 running',
+      drives: {
+        mmcblk0: { rMul: 0.4, wMul: 0.3, cap: '21G / 58G', capPct: 36 },
+      },
+      gpus: [],
+      procs: [
+        { pid: 611,  user: 'root',     cpu: 0.0, mem: 0.1, rss: '9M',   st: 'S', time: '2:59',   tree: '',    cmd: 'sshd',       args: '-D' },
+        { pid: 887,  user: 'pihole',   cpu: 1.8, mem: 2.4, rss: '190M', st: 'S', time: '41:22:10', tree: '',  cmd: 'pihole-FTL', args: 'no-daemon' },
+        { pid: 1204, user: 'homebrid', cpu: 3.1, mem: 6.8, rss: '540M', st: 'S', time: '18:04:55', tree: '',  cmd: 'node',       args: 'homebridge' },
+        { pid: 2210, user: 'root', cpu: 0.0, mem: 0.0, rss: '3M', st: 'S', time: '0:14', tree: '', cmd: 'cron', args: '' },
+      ],
+    },
+  };
+
+  // runtime series per host
+  Object.values(HOSTS).forEach(h => {
+    h.s = {
+      cpu: series(h.cpuBase, 9, 40),
+      mem: series(h.memBase, 2),
+      rx:  series(35, 14, 25),
+      tx:  series(12, 6),
+      gpu: h.gpus.length ? series(74, 8, 35) : null,
+    };
+    Object.values(h.drives).forEach(d => { d.dr = series(28, 18, 30); d.dw = series(14, 8); });
+    h.coreVals = Array.from({ length: h.cores }, () => 20 + Math.random() * 60);
+  });
+
+  /* ── UI refs ─────────────────────────────────── */
+  const $ = id => document.getElementById(id);
+  const singleView = $('singleView'), multiView = $('multiView'), hostStrip = $('hostStrip');
+  const tabSingle = $('tabSingle'), tabMulti = $('tabMulti'), hostSelect = $('hostSelect');
+
+  let activeHost = 'llm-server';
+  let activeDrive = null;
+  let selPid = null;
+  let filterText = '';
+
+  /* ── Single view builders ────────────────────── */
+  let coreFills = [];
+  function buildCores(h) {
+    const grid = $('coreGrid');
+    grid.innerHTML = '';
+    grid.style.gridTemplateColumns = `repeat(${Math.min(12, h.cores)}, 1fr)`;
+    coreFills = h.coreVals.map((v, i) => {
+      const d = document.createElement('div');
+      d.className = 'core';
+      d.innerHTML = `<span class="lbl">${i}</span><div class="fill" style="height:${v}%"></div>`;
+      grid.appendChild(d);
+      return d.querySelector('.fill');
+    });
+  }
+
+  let gpuEls = [];
+  function buildGpus(h) {
+    const card = $('gpuCard');
+    if (!h.gpus.length) { card.style.display = 'none'; gpuEls = []; return; }
+    card.style.display = '';
+    $('gpuTitle').textContent = `GPU · ${h.gpus.length} device${h.gpus.length > 1 ? 's' : ''}`;
+    const rows = $('gpuRows');
+    rows.innerHTML = '';
+    gpuEls = h.gpus.map(g => {
+      const row = document.createElement('div');
+      row.className = 'gpu-row';
+      row.innerHTML = `
+        <span class="gname">${g.name}</span>
+        <div class="bar-track"><div class="bar-fill util" style="width:${g.util}%;background:var(--color-cpu)"></div></div>
+        <span class="gnum util-num">${g.util}% util</span>
+        <div class="bar-track"><div class="bar-fill vram" style="width:${(g.vramUsed / g.vramTotal) * 100}%;background:var(--color-mem)"></div></div>
+        <span class="gnum vram-num">${g.vramUsed.toFixed(1)}G / ${g.vramTotal}G</span>
+        <span class="gpu-temp">${g.temp}°C</span>`;
+      rows.appendChild(row);
+      return {
+        g,
+        util: row.querySelector('.util'), utilNum: row.querySelector('.util-num'),
+        temp: row.querySelector('.gpu-temp'),
+      };
+    });
+  }
+
+  function buildDriveChips(h) {
+    const chipsEl = $('driveChips');
+    chipsEl.innerHTML = '';
+    activeDrive = Object.keys(h.drives)[0];
+    Object.keys(h.drives).forEach(name => {
+      const b = document.createElement('button');
+      b.className = 'chip' + (name === activeDrive ? ' active' : '');
+      b.textContent = name;
+      b.onclick = () => {
+        activeDrive = name;
+        chipsEl.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.textContent === name));
+        renderSingle();
+      };
+      chipsEl.appendChild(b);
+    });
+  }
+
+  function cpuClass(v) { return v > 100 ? 'hi-cpu' : v > 50 ? 'md-cpu' : ''; }
+
+  function renderProcs(h) {
+    const body = $('procBody');
+    body.innerHTML = '';
+    const f = filterText.toLowerCase();
+    h.procs
+      .filter(p => !f || (p.cmd + ' ' + p.args).toLowerCase().includes(f))
+      .forEach(p => {
+        const tr = document.createElement('tr');
+        if (p.pid === selPid) tr.className = 'sel';
+        tr.innerHTML = `
+          <td class="num">${p.pid}</td><td>${p.user}</td>
+          <td class="num ${cpuClass(p.cpu)}">${p.cpu.toFixed(1)}</td>
+          <td class="num">${p.mem.toFixed(1)}</td><td class="num">${p.rss}</td>
+          <td><span class="state ${p.st}">${p.st}</span></td><td class="num">${p.time}</td>
+          <td class="cmd"><span class="tree">${p.tree}</span>${p.cmd} <span class="args">${p.args.replace(/</g, '&lt;')}</span></td>`;
+        tr.onclick = () => {
+          selPid = p.pid;
+          $('selLbl').textContent = `PID ${p.pid} (${p.cmd}) selected →`;
+          $('btnKill').disabled = false;
+          $('btnNice').disabled = false;
+          renderProcs(h);
+        };
+        body.appendChild(tr);
+      });
+    $('procTitle').textContent = `Processes · ${h.procMeta}`;
+  }
+
+  function switchHost(key) {
+    activeHost = key;
+    const h = HOSTS[key];
+    selPid = null;
+    $('selLbl').textContent = 'no PID selected';
+    $('btnKill').disabled = true;
+    $('btnNice').disabled = true;
+    $('hsOs').textContent = h.os;
+    $('hsKernel').textContent = h.kernel;
+    $('hsArch').textContent = h.arch;
+    $('hsUp').textContent = h.up;
+    $('hsIp').textContent = h.ip;
+    $('cpuTitle').textContent = `CPU · ${h.cpuModel}`;
+    $('loadVal').textContent = `load ${h.load}`;
+    buildCores(h);
+    buildGpus(h);
+    buildDriveChips(h);
+    renderProcs(h);
+    renderSingle();
+  }
+
+  /* ── Multi view ──────────────────────────────── */
+  const miniEls = {};
+  function buildMulti() {
+    multiView.innerHTML = '';
+    Object.entries(HOSTS).forEach(([key, h]) => {
+      const card = document.createElement('div');
+      card.className = 'card mini-card';
+      card.innerHTML = `
+        <div class="mini-head">
+          <span class="status-dot"></span>
+          <span class="mini-name">${key}</span>
+          <span class="mini-os">${h.os} · ${h.ip}</span>
+          <span class="mini-cpu">--%</span>
+        </div>
+        <canvas class="graph"></canvas>
+        <div class="bar-row"><span class="lbl">mem</span><div class="bar-track"><div class="bar-fill" style="width:${h.memBase}%;background:var(--color-mem)"></div></div><span class="num">--</span></div>
+        <div class="mini-foot">
+          <span class="net">▼ -- ▲ --</span>
+          <span>load ${h.load.split(' ')[0]}</span>
+          <span>${h.cores} cores</span>
+          ${h.gpus.length ? `<span class="gpu" style="color:var(--color-cpu)">${h.gpus.length}× GPU --%</span>` : ''}
+        </div>`;
+      card.onclick = () => {
+        hostSelect.value = key;
+        switchHost(key);
+        setView('single');
+      };
+      multiView.appendChild(card);
+      miniEls[key] = {
+        cpu: card.querySelector('.mini-cpu'),
+        canvas: card.querySelector('canvas'),
+        memBar: card.querySelector('.bar-fill'),
+        memNum: card.querySelector('.bar-row .num'),
+        net: card.querySelector('.net'),
+        gpu: card.querySelector('.gpu'),
+      };
+    });
+  }
+
+  /* ── View switching ──────────────────────────── */
+  function setView(v) {
+    const multi = v === 'multi';
+    tabSingle.classList.toggle('active', !multi);
+    tabMulti.classList.toggle('active', multi);
+    singleView.classList.toggle('hidden', multi);
+    hostStrip.classList.toggle('hidden', multi);
+    multiView.classList.toggle('visible', multi);
+    tick(false);
+  }
+  tabSingle.onclick = () => setView('single');
+  tabMulti.onclick = () => setView('multi');
+  hostSelect.onchange = () => switchHost(hostSelect.value);
+  $('procFilter').oninput = e => { filterText = e.target.value; renderProcs(HOSTS[activeHost]); };
+  $('btnKill').onclick = () => { if (selPid) $('selLbl').textContent = `sent SIGTERM to ${selPid} (mock)`; };
+  $('btnNice').onclick = () => { if (selPid) $('selLbl').textContent = `renice +5 → ${selPid} (mock)`; };
+
+  /* ── Render + tick ───────────────────────────── */
+  function renderSingle() {
+    const h = HOSTS[activeHost];
+    const c = h.s.cpu[h.s.cpu.length - 1];
+    const m = h.s.mem[h.s.mem.length - 1];
+    const r = h.s.rx[h.s.rx.length - 1];
+    const t = h.s.tx[h.s.tx.length - 1];
+    $('cpuVal').textContent = c.toFixed(0) + '%';
+    $('memVal').textContent = `${(h.memTotal * m / 100).toFixed(1)}G / ${h.memTotal}G`;
+    $('memBar').style.width = m + '%';
+    $('netVal').textContent = `▼ ${(r * 1.2).toFixed(1)} MB/s · ▲ ${(t * 0.4).toFixed(1)} MB/s`;
+    const ad = h.drives[activeDrive];
+    $('diskVal').textContent = `R ${(ad.dr[ad.dr.length - 1] * ad.rMul).toFixed(0)} MB/s · W ${(ad.dw[ad.dw.length - 1] * ad.wMul).toFixed(0)} MB/s`;
+    const capBar = $('diskCapBar');
+    capBar.style.width = ad.capPct + '%';
+    capBar.style.background = ad.capPct > 85 ? 'var(--color-critical)' : ad.capPct > 70 ? 'var(--color-warning)' : 'var(--color-disk-r)';
+    $('diskCapNum').textContent = ad.cap;
+    drawGraph($('cpuGraph'),  [{ data: h.s.cpu, color: '#4C9AFF' }]);
+    drawGraph($('memGraph'),  [{ data: h.s.mem, color: '#F5A623' }]);
+    drawGraph($('netGraph'),  [{ data: h.s.rx, color: '#00D4AA' }, { data: h.s.tx, color: '#7EC8E3' }]);
+    drawGraph($('diskGraph'), [{ data: ad.dr, color: '#FFD60A' }, { data: ad.dw, color: '#FF9500' }]);
+    if (h.gpus.length && h.s.gpu) {
+      $('gpuVal').textContent = 'avg ' + h.s.gpu[h.s.gpu.length - 1].toFixed(0) + '%';
+      drawGraph($('gpuGraph'), [{ data: h.s.gpu, color: '#4C9AFF' }]);
+      gpuEls.forEach(e => {
+        e.util.style.width = e.g.util + '%';
+        e.utilNum.textContent = e.g.util.toFixed(0) + '% util';
+        e.temp.textContent = e.g.temp + '°C';
+        e.temp.style.color = e.g.temp > 80 ? 'var(--color-critical)' : e.g.temp > 70 ? 'var(--color-warning)' : 'var(--color-normal)';
+      });
+    }
+    coreFills.forEach((f, i) => {
+      const v = h.coreVals[i];
+      f.style.height = v + '%';
+      f.style.background = v > 85 ? 'var(--color-critical)' : v > 65 ? 'var(--color-warning)' : 'var(--color-cpu)';
+    });
+  }
+
+  function renderMulti() {
+    Object.entries(HOSTS).forEach(([key, h]) => {
+      const e = miniEls[key];
+      if (!e) return;
+      const c = h.s.cpu[h.s.cpu.length - 1];
+      const m = h.s.mem[h.s.mem.length - 1];
+      e.cpu.textContent = c.toFixed(0) + '%';
+      drawGraph(e.canvas, [{ data: h.s.cpu, color: '#4C9AFF' }]);
+      e.memBar.style.width = m + '%';
+      e.memNum.textContent = `${(h.memTotal * m / 100).toFixed(1)}G / ${h.memTotal}G`;
+      e.net.textContent = `▼ ${(h.s.rx[h.s.rx.length - 1] * 1.2).toFixed(1)} ▲ ${(h.s.tx[h.s.tx.length - 1] * 0.4).toFixed(1)} MB/s`;
+      if (e.gpu && h.s.gpu) e.gpu.textContent = `${h.gpus.length}× GPU ${h.s.gpu[h.s.gpu.length - 1].toFixed(0)}%`;
+    });
+  }
+
+  function tick(advance = true) {
+    if (advance) {
+      Object.values(HOSTS).forEach(h => {
+        push(h.s.cpu, 10);
+        push(h.s.mem, 2);
+        push(h.s.rx, 16);
+        push(h.s.tx, 7);
+        if (h.s.gpu) push(h.s.gpu, 9);
+        Object.values(h.drives).forEach(d => { push(d.dr, 20); push(d.dw, 9); });
+        h.coreVals = h.coreVals.map(v => Math.max(3, Math.min(97, v + (Math.random() - 0.5) * 25)));
+        h.gpus.forEach(g => {
+          g.util = Math.max(2, Math.min(99, g.util + (Math.random() - 0.5) * 12));
+          g.temp = Math.max(40, Math.min(92, Math.round(g.temp + (Math.random() - 0.5) * 2)));
+        });
+      });
+    }
+    renderSingle();
+    if (multiView.classList.contains('visible')) renderMulti();
+  }
+
+  buildMulti();
+  switchHost(activeHost);
+  setInterval(tick, 1000);
+  window.addEventListener('resize', () => tick(false));
+})();
+</script>
+</body>
+</html>

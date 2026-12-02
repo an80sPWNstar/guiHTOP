@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>guiHTOP — icon candidates</title>
+<style>
+  :root{
+    --bg-app:#060A12;
+    --util:#00D4AA; --mem:#F5A623; --crit:#FF4757; --gpu:#4C9AFF;
+    --txt:rgba(255,255,255,.92); --dim:rgba(255,255,255,.45);
+    --border:rgba(255,255,255,.10);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px 28px 64px;background:var(--bg-app);color:var(--txt);
+       font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+  h1{font-size:20px;font-weight:600;letter-spacing:.04em;margin:0 0 4px}
+  p.sub{color:var(--dim);margin:0 0 28px}
+  h2{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+     color:var(--dim);margin:36px 0 14px;border-bottom:1px solid var(--border);padding-bottom:8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px}
+  .card{background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:10px;
+        padding:16px;text-align:center}
+  .card svg{width:132px;height:132px;display:block;margin:0 auto 10px;
+            filter:drop-shadow(0 4px 14px rgba(0,0,0,.55))}
+  .name{font-size:13px;font-weight:600}
+  .note{font-size:11px;color:var(--dim);margin-top:3px;min-height:28px}
+  .sizerow{border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:14px;
+           background:rgba(255,255,255,.02);display:flex;gap:26px;align-items:flex-end}
+  .sizerow .lbl{font-size:12px;font-weight:600;width:130px;align-self:center;text-align:left}
+  .sizerow figure{margin:0;text-align:center}
+  .sizerow figcaption{font-size:10px;color:var(--dim);margin-top:6px}
+  .s16{width:16px;height:16px}.s24{width:24px;height:24px}.s32{width:32px;height:32px}
+  .s48{width:48px;height:48px}.s64{width:64px;height:64px}
+</style>
+</head>
+<body>
+<h1>guiHTOP — app icon candidates</h1>
+<p class="sub">Obsidian Glass plate, meter ramp
+  <span style="color:#00D4AA">#00D4AA</span> →
+  <span style="color:#F5A623">#F5A623</span> →
+  <span style="color:#FF4757">#FF4757</span>. Pure vector, 256&nbsp;px art board.</p>
+
+<h2>Candidates</h2>
+<div class="grid" id="grid"></div>
+
+<h2>Small-size legibility</h2>
+<div id="sizes"></div>
+
+<script>
+const PLATE = id => `
+  <defs>
+    <linearGradient id="p${id}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0C1424"/><stop offset="1" stop-color="#04070E"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="244" height="244" rx="58" fill="url(#p${id})"/>
+  <rect x="6.5" y="6.5" width="243" height="243" rx="57.5" fill="none"
+        stroke="rgba(255,255,255,.10)" stroke-width="1.5"/>`;
+
+const track = (x,y,w,h,r) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="rgba(255,255,255,.055)"/>`;
+
+/* 1 — Bar stack: htop CPU meters */
+function barStack(id){
+  const xs=[54,84,114,144,174], hs=[44,72,100,128,152];
+  const cols=['#00D4AA','#00D4AA','#F5A623','#F5A623','#FF4757'];
+  const top=48, base=200;
+  let s=PLATE(id);
+  xs.forEach(x=>{ s+=track(x,top,22,base-top,7); });
+  xs.forEach((x,i)=>{ s+=`<rect x="${x}" y="${base-hs[i]}" width="22" height="${hs[i]}" rx="7" fill="${cols[i]}"/>`; });
+  return s;
+}
+
+/* 2 — Arc gauge: corvette skin */
+function gauge(id){
+  const d="M 60.3 174.6 A 72 72 0 1 1 195.7 174.6";
+  return PLATE(id)+`
+    <path d="${d}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="20" stroke-linecap="round"/>
+    <path d="${d}" fill="none" stroke="#00D4AA" stroke-width="20" stroke-linecap="round"
+          stroke-dasharray="186 400"/>
+    <line x1="128" y1="150" x2="176" y2="108" stroke="#FF4757" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="128" cy="150" r="11" fill="#0C1424" stroke="rgba(255,255,255,.35)" stroke-width="3"/>`;
+}
+
+/* 3 — Terminal H: letterform in a shell window */
+function terminalH(id){
+  return PLATE(id)+`
+    <rect x="44" y="56" width="168" height="144" rx="16" fill="rgba(255,255,255,.04)"
+          stroke="rgba(255,255,255,.14)" stroke-width="3"/>
+    <path d="M44 82 h168" stroke="rgba(255,255,255,.14)" stroke-width="3"/>
+    <circle cx="62" cy="69" r="4.5" fill="#FF4757"/>
+    <circle cx="78" cy="69" r="4.5" fill="#F5A623"/>
+    <circle cx="94" cy="69" r="4.5" fill="#00D4AA"/>
+    <rect x="82"  y="100" width="17" height="82" rx="6" fill="#00D4AA"/>
+    <rect x="157" y="100" width="17" height="82" rx="6" fill="#00D4AA"/>
+    <rect x="99"  y="132" width="58" height="17" rx="6" fill="#F5A623"/>`;
+}
+
+/* 4 — Host grid: the Multi tab */
+function hostGrid(id){
+  const cells=[[50,50],[138,50],[50,138],[138,138]];
+  const cols=['#00D4AA','#F5A623','#00D4AA','#FF4757'];
+  let s=PLATE(id);
+  cells.forEach(([x,y],i)=>{
+    s+=`<rect x="${x}" y="${y}" width="68" height="68" rx="14" fill="rgba(255,255,255,.05)"
+              stroke="rgba(255,255,255,.13)" stroke-width="2.5"/>`;
+    [16,26,38].forEach((h,j)=>{
+      s+=`<rect x="${x+13+j*16}" y="${y+56-h}" width="9" height="${h}" rx="3.5" fill="${cols[i]}"/>`;
+    });
+  });
+  return s;
+}
+
+/* 5 — Pulse: live trace over a grid */
+function pulse(id){
+  let s=PLATE(id);
+  for(let i=1;i<5;i++) s+=`<path d="M52 ${52+i*30} H204" stroke="rgba(255,255,255,.05)" stroke-width="2"/>`;
+  for(let i=1;i<5;i++) s+=`<path d="M${(52+i*30.4).toFixed(1)} 52 V202" stroke="rgba(255,255,255,.05)" stroke-width="2"/>`;
+  s+=`<path d="M50 150 H92 L106 150 L118 96 L132 190 L146 128 L158 150 H206"
+            fill="none" stroke="#00D4AA" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="206" cy="150" r="8" fill="#FF4757"/>`;
+  return s;
+}
+
+/* 6 — CPU die with a bar readout */
+function cpuDie(id){
+  let s=PLATE(id);
+  for(let i=0;i<4;i++){
+    const o=80+i*22;
+    s+=`<rect x="${o}" y="46" width="10" height="22" rx="4" fill="rgba(255,255,255,.22)"/>
+        <rect x="${o}" y="188" width="10" height="22" rx="4" fill="rgba(255,255,255,.22)"/>
+        <rect x="46" y="${o}" width="22" height="10" rx="4" fill="rgba(255,255,255,.22)"/>
+        <rect x="188" y="${o}" width="22" height="10" rx="4" fill="rgba(255,255,255,.22)"/>`;
+  }
+  s+=`<rect x="66" y="66" width="124" height="124" rx="18" fill="rgba(255,255,255,.05)"
+            stroke="rgba(255,255,255,.16)" stroke-width="3"/>`;
+  const hs=[30,52,72,44], cols=['#00D4AA','#F5A623','#FF4757','#00D4AA'];
+  hs.forEach((h,i)=>{ s+=`<rect x="${84+i*22}" y="${172-h}" width="13" height="${h}" rx="5" fill="${cols[i]}"/>`; });
+  return s;
+}
+
+/* 7 — Ring meters: btop CPU / mem / swap */
+function rings(id){
+  const arc=(r,pct,col,w)=>{
+    const len=2*Math.PI*r;
+    return `<circle cx="128" cy="128" r="${r}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="${w}"/>
+      <circle cx="128" cy="128" r="${r}" fill="none" stroke="${col}" stroke-width="${w}"
+              stroke-linecap="round" stroke-dasharray="${(len*pct).toFixed(1)} ${len.toFixed(1)}"
+              transform="rotate(-90 128 128)"/>`;
+  };
+  return PLATE(id)+arc(80,.72,'#00D4AA',17)+arc(56,.48,'#F5A623',17)+arc(32,.86,'#FF4757',17);
+}
+
+/* 8 — Monitor with area chart */
+function monitor(id){
+  return PLATE(id)+`
+    <rect x="42" y="58" width="172" height="118" rx="16" fill="rgba(255,255,255,.04)"
+          stroke="rgba(255,255,255,.15)" stroke-width="3.5"/>
+    <path d="M118 176 h20 v22 h-20 z" fill="rgba(255,255,255,.15)"/>
+    <rect x="92" y="196" width="72" height="11" rx="5.5" fill="rgba(255,255,255,.15)"/>
+    <path d="M58 152 L82 128 L102 140 L124 100 L146 118 L168 84 L198 96 L198 160 H58 Z"
+          fill="rgba(0,212,170,.20)"/>
+    <path d="M58 152 L82 128 L102 140 L124 100 L146 118 L168 84 L198 96"
+          fill="none" stroke="#00D4AA" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+
+/* 9 — Bracket meters: the literal htop row */
+function brackets(id){
+  let s=PLATE(id);
+  const rows=[{y:74,n:7,c:'#00D4AA'},{y:120,n:5,c:'#F5A623'},{y:166,n:9,c:'#FF4757'}];
+  rows.forEach(r=>{
+    s+=`<path d="M50 ${r.y-16} h-8 v40 h8" fill="none" stroke="rgba(255,255,255,.30)"
+              stroke-width="5" stroke-linecap="round"/>
+        <path d="M206 ${r.y-16} h8 v40 h-8" fill="none" stroke="rgba(255,255,255,.30)"
+              stroke-width="5" stroke-linecap="round"/>`;
+    for(let i=0;i<10;i++){
+      s+=`<rect x="${56+i*15}" y="${r.y-10}" width="10" height="28" rx="3"
+                fill="${i<r.n?r.c:'rgba(255,255,255,.07)'}"/>`;
+    }
+  });
+  return s;
+}
+
+/* 10 — Hex node badge */
+function hexNode(id){
+  const pts=[];
+  for(let i=0;i<6;i++){
+    const a=(i*60-30)*Math.PI/180;
+    pts.push(`${(128+92*Math.cos(a)).toFixed(1)},${(128+92*Math.sin(a)).toFixed(1)}`);
+  }
+  let s=PLATE(id)+`<polygon points="${pts.join(' ')}" fill="rgba(255,255,255,.04)"
+        stroke="rgba(255,255,255,.16)" stroke-width="4"/>`;
+  const hs=[34,58,80,58,34], cols=['#00D4AA','#00D4AA','#F5A623','#00D4AA','#00D4AA'];
+  hs.forEach((h,i)=>{ s+=`<rect x="${72+i*23}" y="${168-h}" width="14" height="${h}" rx="5" fill="${cols[i]}"/>`; });
+  return s;
+}
+
+const ICONS=[
+  {fn:barStack,  name:'Bar Stack',      note:'htop CPU meters, ramped. Survives 16 px.'},
+  {fn:gauge,     name:'Arc Gauge',      note:'Corvette skin. Needle mushes when small.'},
+  {fn:terminalH, name:'Terminal H',     note:'Letterform = the name. GUI + htop in one.'},
+  {fn:hostGrid,  name:'Host Grid',      note:'The Multi tab. Says many machines.'},
+  {fn:pulse,     name:'Pulse',          note:'Live trace. Generic monitoring look.'},
+  {fn:cpuDie,    name:'CPU Die',        note:'Hardware-first. Pins vanish when small.'},
+  {fn:rings,     name:'Ring Meters',    note:'btop rings: CPU / mem / swap.'},
+  {fn:monitor,   name:'Monitor',        note:'Desktop app + graph. Safe, plain.'},
+  {fn:brackets,  name:'Bracket Meters', note:'Purest htop quote: [||||||    ].'},
+  {fn:hexNode,   name:'Hex Node',       note:'Host badge with meters inside.'},
+];
+
+const grid=document.getElementById('grid');
+ICONS.forEach((ic,i)=>{
+  const d=document.createElement('div');
+  d.className='card';
+  d.innerHTML=`<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">${ic.fn(i)}</svg>
+    <div class="name">${i+1}. ${ic.name}</div><div class="note">${ic.note}</div>`;
+  grid.appendChild(d);
+});
+
+const sizeSet=[0,2,3,8];
+const sizes=[16,24,32,48,64];
+const box=document.getElementById('sizes');
+sizeSet.forEach(k=>{
+  const row=document.createElement('div');
+  row.className='sizerow';
+  let html=`<div class="lbl">${ICONS[k].name}</div>`;
+  sizes.forEach(s=>{
+    html+=`<figure><svg class="s${s}" viewBox="0 0 256 256">${ICONS[k].fn('s'+k+'_'+s)}</svg>
+           <figcaption>${s}px</figcaption></figure>`;
+  });
+  row.innerHTML=html;
+  box.appendChild(row);
+});
+</script>
+</body>
+</html>

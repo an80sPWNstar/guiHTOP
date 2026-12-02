@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+stderr.log
+stdout.log
+
+# playwright-mcp scratch output
+.playwright-mcp/
+CLAUDE.local.md

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>guiHTOP — finalists: ramp H over cores</title>
+<style>
+  :root{ --bg-app:#060A12; --txt:rgba(255,255,255,.92); --dim:rgba(255,255,255,.45);
+         --border:rgba(255,255,255,.10); }
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px 28px 64px;background:var(--bg-app);color:var(--txt);
+       font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+  h1{font-size:20px;font-weight:600;letter-spacing:.04em;margin:0 0 4px}
+  p.sub{color:var(--dim);margin:0 0 28px}
+  h2{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+     color:var(--dim);margin:36px 0 14px;border-bottom:1px solid var(--border);padding-bottom:8px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:22px}
+  .card{background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:10px;
+        padding:16px;text-align:center}
+  .card svg{width:148px;height:148px;display:block;margin:0 auto 10px;
+            filter:drop-shadow(0 4px 14px rgba(0,0,0,.55))}
+  .name{font-size:13px;font-weight:600}
+  .note{font-size:11px;color:var(--dim);margin-top:3px;min-height:42px}
+  .sizerow{border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:14px;
+           background:rgba(255,255,255,.02);display:flex;gap:26px;align-items:flex-end}
+  .sizerow .lbl{font-size:12px;font-weight:600;width:170px;align-self:center;text-align:left}
+  .sizerow figure{margin:0;text-align:center}
+  .sizerow figcaption{font-size:10px;color:var(--dim);margin-top:6px}
+  .s16{width:16px;height:16px}.s24{width:24px;height:24px}.s32{width:32px;height:32px}
+  .s48{width:48px;height:48px}.s64{width:64px;height:64px}.s128{width:128px;height:128px}
+</style>
+</head>
+<body>
+<h1>Finalists — ramp H over a core grid</h1>
+<p class="sub">D2f layering + D2d ramp fill, and the D6a × D6f cross. Ramp is one icon-wide gradient
+  (userSpaceOnUse), so every shape samples the same teal→amber→red by height.</p>
+
+<h2>Candidates</h2>
+<div class="grid" id="g"></div>
+
+<h2>Small-size legibility</h2>
+<div id="sizes"></div>
+
+<script>
+const DEFS = id => `
+  <defs>
+    <linearGradient id="p${id}" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0C1424"/><stop offset="1" stop-color="#04070E"/>
+    </linearGradient>
+    <linearGradient id="r${id}" gradientUnits="userSpaceOnUse" x1="128" y1="200" x2="128" y2="56">
+      <stop offset="0" stop-color="#00D4AA"/><stop offset=".55" stop-color="#F5A623"/>
+      <stop offset="1" stop-color="#FF4757"/>
+    </linearGradient>
+    <linearGradient id="rd${id}" gradientUnits="userSpaceOnUse" x1="128" y1="200" x2="128" y2="56">
+      <stop offset="0" stop-color="rgba(0,212,170,.20)"/>
+      <stop offset=".55" stop-color="rgba(245,166,35,.20)"/>
+      <stop offset="1" stop-color="rgba(255,71,87,.20)"/>
+    </linearGradient>
+  </defs>`;
+const PLATE = id => DEFS(id)+`
+  <rect x="6" y="6" width="244" height="244" rx="58" fill="url(#p${id})"/>
+  <rect x="6.5" y="6.5" width="243" height="243" rx="57.5" fill="none"
+        stroke="rgba(255,255,255,.10)" stroke-width="1.5"/>`;
+
+const thinPins = (()=>{ let s='';
+  for(let i=0;i<4;i++){ const o=80+i*22;
+    s+=`<rect x="${o}" y="46" width="10" height="22" rx="4" fill="rgba(255,255,255,.22)"/>
+        <rect x="${o}" y="188" width="10" height="22" rx="4" fill="rgba(255,255,255,.22)"/>
+        <rect x="46" y="${o}" width="22" height="10" rx="4" fill="rgba(255,255,255,.22)"/>
+        <rect x="188" y="${o}" width="22" height="10" rx="4" fill="rgba(255,255,255,.22)"/>`; }
+  return s; })();
+const fatPins = (()=>{ let s='';
+  [88,120,152].forEach(o=>{
+    s+=`<rect x="${o}" y="36" width="18" height="26" rx="7" fill="rgba(255,255,255,.26)"/>
+        <rect x="${o}" y="194" width="18" height="26" rx="7" fill="rgba(255,255,255,.26)"/>
+        <rect x="36" y="${o}" width="26" height="18" rx="7" fill="rgba(255,255,255,.26)"/>
+        <rect x="194" y="${o}" width="26" height="18" rx="7" fill="rgba(255,255,255,.26)"/>`; });
+  return s; })();
+const dieThin = `<rect x="66" y="66" width="124" height="124" rx="18" fill="rgba(255,255,255,.05)"
+                       stroke="rgba(255,255,255,.16)" stroke-width="3"/>`;
+const dieBold = `<rect x="62" y="62" width="132" height="132" rx="24" fill="rgba(255,255,255,.05)"
+                       stroke="rgba(255,255,255,.22)" stroke-width="6"/>`;
+
+/* H glyph, ramp-filled */
+function glyphH(x0,x1,top,bot,w,cbY,cbH,fill){
+  return `<rect x="${x0}" y="${top}" width="${w}" height="${bot-top}" rx="${(w*0.35).toFixed(1)}" fill="${fill}"/>
+          <rect x="${x1}" y="${top}" width="${w}" height="${bot-top}" rx="${(w*0.35).toFixed(1)}" fill="${fill}"/>
+          <rect x="${x0+w}" y="${cbY}" width="${x1-x0-w}" height="${cbH}" fill="${fill}"/>`;
+}
+/* 5x5 core grid, cell colors supplied */
+function grid5(colors,cell=18,gap=6){
+  const span=5*cell+4*gap, o=128-span/2;
+  return colors.map((c,i)=>{
+    const x=o+(i%5)*(cell+gap), y=o+Math.floor(i/5)*(cell+gap);
+    return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${cell}" height="${cell}"
+                  rx="${(cell*0.22).toFixed(1)}" fill="${c}"/>`;
+  }).join('');
+}
+const HMASK=[1,0,0,0,1, 1,0,0,0,1, 1,1,1,1,1, 1,0,0,0,1, 1,0,0,0,1];
+const T='#00D4AA', A='#F5A623', R='#FF4757';
+/* the D6a heat pattern, extended to 5x5 and dimmed */
+const HEAT=[T,T,A,T,R, A,R,A,T,T, T,A,R,R,A, T,T,T,A,R, A,T,A,T,T];
+const dimOf = c => c===T?'rgba(0,212,170,.18)' : c===A?'rgba(245,166,35,.18)' : 'rgba(255,71,87,.18)';
+const GREY = 'rgba(255,255,255,.07)';
+
+/* F1 — D2f with the D2d ramp H. Grid stays neutral grey. */
+function f1(id){
+  return PLATE(id)+thinPins+dieThin+grid5(HMASK.map(()=>GREY))+
+    glyphH(96,145,90,166,15,120,15,`url(#r${id})`);
+}
+/* F2 — same, but the H is fat (D2d weight) so it dominates the grid */
+function f2(id){
+  return PLATE(id)+thinPins+dieThin+grid5(HMASK.map(()=>GREY))+
+    glyphH(88,146,80,176,22,117,22,`url(#r${id})`);
+}
+/* F3 — fat H over a DIM HEAT grid: D6a colors at 18%, D2d ramp on top */
+function f3(id){
+  return PLATE(id)+thinPins+dieThin+grid5(HEAT.map(dimOf))+
+    glyphH(88,146,80,176,22,117,22,`url(#r${id})`);
+}
+/* F4 — D6f with the ramp: lit cores spell H and sample the icon ramp */
+function f4(id){
+  return PLATE(id)+thinPins+dieThin+
+    grid5(HMASK.map(on=>on?`url(#r${id})`:GREY));
+}
+/* F5 — THE CROSS: H cores ramp-lit, the rest dim heat (D6a underneath D6f) */
+function f5(id){
+  return PLATE(id)+thinPins+dieThin+
+    grid5(HMASK.map((on,i)=>on?`url(#r${id})`:dimOf(HEAT[i])));
+}
+/* F6 — F5 on the bold pinless-ish die, bigger cells for small sizes */
+function f6(id){
+  return PLATE(id)+fatPins+dieBold+
+    grid5(HMASK.map((on,i)=>on?`url(#r${id})`:dimOf(HEAT[i])),21,4);
+}
+
+const SET=[
+  {fn:f1,name:'F1 · D2f + ramp',      note:'Your D2f exactly, ramp H swapped in. Thin H, neutral grid.'},
+  {fn:f2,name:'F2 · D2f + fat ramp H',note:'Same layering, D2d glyph weight. H clearly on top.'},
+  {fn:f3,name:'F3 · Ramp H on dim heat',note:'Grid keeps D6a heat colors at 18%. Chip looks alive under the H.'},
+  {fn:f4,name:'F4 · D6f + ramp',      note:'D6f cores spelling H, now ramp-sampled instead of flat.'},
+  {fn:f5,name:'F5 · Cross (D6a×D6f)', note:'H cores ramp-lit, remaining cores dim D6a heat. All three likes in one.'},
+  {fn:f6,name:'F6 · Cross, bold die', note:'F5 with fat pins, bold die, bigger cells. Small-size build.'},
+];
+
+const g=document.getElementById('g');
+SET.forEach((ic,i)=>{
+  const d=document.createElement('div'); d.className='card';
+  d.innerHTML=`<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">${ic.fn('f'+i)}</svg>
+    <div class="name">${ic.name}</div><div class="note">${ic.note}</div>`;
+  g.appendChild(d);
+});
+
+const sizes=[16,24,32,48,64,128];
+const box=document.getElementById('sizes');
+SET.forEach((ic,k)=>{
+  const row=document.createElement('div'); row.className='sizerow';
+  let html=`<div class="lbl">${ic.name}</div>`;
+  sizes.forEach(s=>{
+    html+=`<figure><svg class="s${s}" viewBox="0 0 256 256">${ic.fn('sm'+k+'_'+s)}</svg>
+           <figcaption>${s}px</figcaption></figure>`;
+  });
+  row.innerHTML=html; box.appendChild(row);
+});
+</script>
+</body>
+</html>

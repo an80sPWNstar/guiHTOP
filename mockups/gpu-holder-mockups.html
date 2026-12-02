@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPU holder mockups</title>
+<style>
+:root{--bg-app:#060A12;--bg-surface:rgba(255,255,255,.035);--bg-card:linear-gradient(145deg,rgba(255,255,255,.045) 0%,rgba(255,255,255,.02) 100%);--accent-glow:rgba(76,154,255,.06);--color-cpu:#4C9AFF;--color-mem:#F5A623;--color-util:#00D4AA;--color-normal:#00D4AA;--color-warning:#FFC857;--color-critical:#FF4757;--color-disk-r:#FFD60A;--text-primary:rgba(255,255,255,.92);--text-secondary:rgba(255,255,255,.5);--text-dim:rgba(255,255,255,.25);--border-subtle:rgba(255,255,255,.06);--border-card:rgba(255,255,255,.10);--radius:10px;--radius-sm:6px;--mono:'Cascadia Code','Consolas','Courier New',monospace}
+body{background:var(--bg-app);color:var(--text-primary);font-family:var(--mono);margin:0;padding:24px}
+.card{background:var(--bg-card);border:1px solid var(--border-card);border-radius:var(--radius);padding:12px 14px;box-shadow:0 2px 12px rgba(0,0,0,.4);margin-bottom:28px}
+.card-head{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+.card-title{font-size:11px;font-weight:700;letter-spacing:2px;color:var(--text-secondary);text-transform:uppercase}
+.legend{display:flex;gap:14px;font-size:10px;color:var(--text-secondary)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
+.card-val{margin-left:auto;font-size:15px;font-weight:600;color:var(--color-cpu)}
+.gpu-body{display:grid;grid-template-columns:220px 1fr;gap:14px;align-items:stretch}
+.graph{height:100%;min-height:120px;background:rgba(76,154,255,.06);border-radius:var(--radius-sm);border:1px solid var(--border-subtle)}
+.gpu-rows{display:flex;flex-direction:column;gap:7px;justify-content:center}
+.gpu-row{display:grid;grid-template-columns:170px 1fr 120px 1fr 130px 52px;gap:10px;align-items:center;font-size:11px}
+.gname{color:var(--text-primary);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gnum{text-align:right;color:var(--text-secondary)}
+.gpu-temp{text-align:right;font-weight:700}.gpu-temp.ok{color:var(--color-normal)}.gpu-temp.warn{color:var(--color-warning)}
+.bar-track{height:9px;border-radius:4px;background:rgba(255,255,255,.05);overflow:hidden}
+.bar-fill{height:100%;border-radius:4px}.f-util{background:var(--color-cpu)}.f-vram{background:var(--color-mem)}
+h2{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--text-secondary);margin:0 0 8px}
+p.note{font-size:11px;color:var(--text-dim);margin:0 0 10px;max-width:900px}
+
+.page{max-width:1100px;margin:0 auto}
+.sw-util{background:var(--color-cpu)}
+.sw-vram{background:var(--color-mem)}
+.sep{color:var(--text-dim)}
+.badge{font-size:9px;text-transform:uppercase;letter-spacing:1px;border:1px solid var(--text-dim);border-radius:3px;padding:0 5px;line-height:14px;white-space:nowrap;color:var(--text-dim)}
+.badge-llama,.badge-ollama{border-color:var(--color-util);color:var(--color-util)}
+.badge-comfy{border-color:var(--color-mem);color:var(--color-mem)}
+.badge-idle{border-color:var(--text-dim);color:var(--text-dim)}
+
+/* Variant A: sub-line */
+.gpu-item{display:flex;flex-direction:column;gap:3px}
+.gpu-holder{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--text-secondary);padding-left:0;white-space:nowrap;overflow:hidden}
+.gpu-holder .gh-file{color:var(--text-primary);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.gpu-holder .gh-gb{margin-left:auto;flex-shrink:0}
+
+/* Variant B: two-line name cell */
+.gpu-row:has(.name-cell){grid-template-columns:300px 1fr 110px 1fr 160px 52px}
+.name-cell{display:flex;flex-direction:column;gap:3px;min-width:0}
+.name-sub{display:flex;align-items:center;gap:6px;min-width:0;font-size:10px;color:var(--text-secondary);white-space:nowrap;overflow:hidden}
+.name-sub .file{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.name-sub .sha{color:var(--text-dim);flex-shrink:0}
+.vram-num{white-space:nowrap}
+.pill{display:inline-block;font-size:9px;border:1px solid var(--border-card);border-radius:999px;padding:0 6px;margin-left:6px;color:var(--text-primary);line-height:14px}
+
+/* Variant C: holder panel */
+.gpu-body.three{grid-template-columns:180px 1fr 300px}
+.three .gpu-row{grid-template-columns:150px 1fr 40px 1fr 105px 44px;gap:8px}
+.holders{display:flex;flex-direction:column;min-width:0}
+.holder-block{padding:8px 0;border-top:1px solid var(--border-subtle)}
+.holder-block:first-child{border-top:0;padding-top:0}
+.holder-block:last-child{padding-bottom:0}
+.hb-head{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--text-dim)}
+.hb-file{font-size:12px;color:var(--text-primary);word-break:break-all;margin:4px 0 3px}
+.hb-meta{font-size:10px;color:var(--text-secondary)}
+.hb-idle{font-size:12px;color:var(--text-dim)}
+
+/* Variant D: footer strip */
+.holder-strip{margin-top:10px;border-top:1px solid var(--border-subtle);padding-top:8px;display:flex;flex-wrap:wrap;gap:22px;font-size:10px;color:var(--text-secondary)}
+.seg{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.hs-label{color:var(--text-dim)}
+.hs-model{color:var(--text-primary)}
+</style>
+</head>
+<body>
+<div class="page">
+
+<h2>Variant A — Sub-line</h2>
+<p class="note">Each GPU row gets a second line naming the process that holds the most VRAM.</p>
+<div class="card">
+  <div class="card-head"><span class="card-title">GPU · 2 devices</span><span class="legend"><span><i class="sw-util"></i>util</span><span><i class="sw-vram"></i>vram</span></span><span class="card-val">avg 50%</span></div>
+  <div class="gpu-body">
+    <div class="graph"></div>
+    <div class="gpu-rows">
+      <div class="gpu-item">
+        <div class="gpu-row"><span class="gname">NVIDIA GeForce RTX 4090</span><div class="bar-track"><div class="bar-fill f-util" style="width:87%"></div></div><span class="gnum">87%</span><div class="bar-track"><div class="bar-fill f-vram" style="width:89%"></div></div><span class="gnum">21.4 / 24.0 GB</span><span class="gpu-temp warn">71°C</span></div>
+        <div class="gpu-holder"><span class="badge badge-llama">llama.cpp</span><span class="gh-file">Qwen3-Coder-30B-A3B-Instruct-UD-Q4_K_XL.gguf</span><span class="sep">·</span><span>131k ctx</span><span class="gh-gb"><span class="sep">·</span> 20.1 GB</span></div>
+      </div>
+      <div class="gpu-item">
+        <div class="gpu-row"><span class="gname">NVIDIA GeForce RTX 3090</span><div class="bar-track"><div class="bar-fill f-util" style="width:12%"></div></div><span class="gnum">12%</span><div class="bar-track"><div class="bar-fill f-vram" style="width:49%"></div></div><span class="gnum">11.8 / 24.0 GB</span><span class="gpu-temp ok">54°C</span></div>
+        <div class="gpu-holder"><span class="badge badge-comfy">ComfyUI</span><span class="gh-file">flux1-dev-fp8.safetensors</span><span class="gh-gb"><span class="sep">·</span> 11.2 GB</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Variant B — Two-line name cell</h2>
+<p class="note">The name column gains a second line for the top holder, and the context size sits in a pill beside the VRAM number.</p>
+<div class="card">
+  <div class="card-head"><span class="card-title">GPU · 2 devices</span><span class="legend"><span><i class="sw-util"></i>util</span><span><i class="sw-vram"></i>vram</span></span><span class="card-val">avg 50%</span></div>
+  <div class="gpu-body">
+    <div class="graph"></div>
+    <div class="gpu-rows">
+      <div class="gpu-row">
+        <div class="name-cell"><span class="gname">NVIDIA GeForce RTX 4090</span><span class="name-sub"><span class="badge badge-ollama">Ollama</span><span class="file">qwen3:32b</span><span class="sha">sha256-a1f4…</span></span></div>
+        <div class="bar-track"><div class="bar-fill f-util" style="width:87%"></div></div><span class="gnum">87%</span>
+        <div class="bar-track"><div class="bar-fill f-vram" style="width:89%"></div></div><span class="gnum vram-num">21.4 / 24.0 GB<span class="pill">32k</span></span>
+        <span class="gpu-temp warn">71°C</span>
+      </div>
+      <div class="gpu-row">
+        <div class="name-cell"><span class="gname">NVIDIA GeForce RTX 3090</span><span class="name-sub"><span class="badge badge-comfy">ComfyUI</span><span class="file">flux1-dev-fp8.safetensors</span></span></div>
+        <div class="bar-track"><div class="bar-fill f-util" style="width:12%"></div></div><span class="gnum">12%</span>
+        <div class="bar-track"><div class="bar-fill f-vram" style="width:49%"></div></div><span class="gnum vram-num">11.8 / 24.0 GB</span>
+        <span class="gpu-temp ok">54°C</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Variant C — Holder panel</h2>
+<p class="note">A right-hand panel lists the top VRAM holder for each GPU, with the full model file name wrapping as needed.</p>
+<div class="card">
+  <div class="card-head"><span class="card-title">GPU · 3 devices</span><span class="legend"><span><i class="sw-util"></i>util</span><span><i class="sw-vram"></i>vram</span></span><span class="card-val">avg 50%</span></div>
+  <div class="gpu-body three">
+    <div class="graph"></div>
+    <div class="gpu-rows">
+      <div class="gpu-row"><span class="gname">NVIDIA GeForce RTX 4090</span><div class="bar-track"><div class="bar-fill f-util" style="width:87%"></div></div><span class="gnum">87%</span><div class="bar-track"><div class="bar-fill f-vram" style="width:89%"></div></div><span class="gnum">21.4 / 24.0 GB</span><span class="gpu-temp warn">71°C</span></div>
+      <div class="gpu-row"><span class="gname">NVIDIA GeForce RTX 3090</span><div class="bar-track"><div class="bar-fill f-util" style="width:12%"></div></div><span class="gnum">12%</span><div class="bar-track"><div class="bar-fill f-vram" style="width:49%"></div></div><span class="gnum">11.8 / 24.0 GB</span><span class="gpu-temp ok">54°C</span></div>
+      <div class="gpu-row"><span class="gname">Tesla P40</span><div class="bar-track"><div class="bar-fill f-util" style="width:0%"></div></div><span class="gnum">0%</span><div class="bar-track"><div class="bar-fill f-vram" style="width:1%"></div></div><span class="gnum">0.3 / 24.0 GB</span><span class="gpu-temp ok">38°C</span></div>
+    </div>
+    <div class="holders">
+      <div class="holder-block">
+        <div class="hb-head"><span>GPU0</span><span class="badge badge-llama">llama.cpp</span></div>
+        <div class="hb-file">Qwen3-Coder-30B-A3B-Instruct-UD-Q4_K_XL.gguf</div>
+        <div class="hb-meta">pid 18422 · 131k ctx · 20.1 GB of 21.4</div>
+      </div>
+      <div class="holder-block">
+        <div class="hb-head"><span>GPU1</span><span class="badge badge-comfy">ComfyUI</span></div>
+        <div class="hb-file">flux1-dev-fp8.safetensors</div>
+        <div class="hb-meta">pid 9031 · 11.2 GB of 11.8</div>
+      </div>
+      <div class="holder-block">
+        <div class="hb-head"><span>GPU2</span></div>
+        <div class="hb-idle">idle</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>Variant D — Footer strip</h2>
+<p class="note">A single strip under the rows lists the top VRAM holder for every GPU.</p>
+<div class="card">
+  <div class="card-head"><span class="card-title">GPU · 3 devices</span><span class="legend"><span><i class="sw-util"></i>util</span><span><i class="sw-vram"></i>vram</span></span><span class="card-val">avg 50%</span></div>
+  <div class="gpu-body">
+    <div class="graph"></div>
+    <div class="gpu-rows">
+      <div class="gpu-row"><span class="gname">NVIDIA GeForce RTX 4090</span><div class="bar-track"><div class="bar-fill f-util" style="width:87%"></div></div><span class="gnum">87%</span><div class="bar-track"><div class="bar-fill f-vram" style="width:89%"></div></div><span class="gnum">21.4 / 24.0 GB</span><span class="gpu-temp warn">71°C</span></div>
+      <div class="gpu-row"><span class="gname">NVIDIA GeForce RTX 3090</span><div class="bar-track"><div class="bar-fill f-util" style="width:12%"></div></div><span class="gnum">12%</span><div class="bar-track"><div class="bar-fill f-vram" style="width:49%"></div></div><span class="gnum">11.8 / 24.0 GB</span><span class="gpu-temp ok">54°C</span></div>
+      <div class="gpu-row"><span class="gname">Tesla P40</span><div class="bar-track"><div class="bar-fill f-util" style="width:0%"></div></div><span class="gnum">0%</span><div class="bar-track"><div class="bar-fill f-vram" style="width:1%"></div></div><span class="gnum">0.3 / 24.0 GB</span><span class="gpu-temp ok">38°C</span></div>
+    </div>
+  </div>
+  <div class="holder-strip">
+    <span class="seg"><span class="hs-label">GPU0</span><span class="badge badge-llama">llama.cpp</span><span class="hs-model">Qwen3-Coder-30B-A3B-Instruct-UD-Q4_K_XL.gguf</span><span class="sep">·</span><span>131k ctx</span><span class="sep">·</span><span>20.1 GB</span></span>
+    <span class="seg"><span class="hs-label">GPU1</span><span class="badge badge-comfy">ComfyUI</span><span class="hs-model">flux1-dev-fp8.safetensors</span><span class="sep">·</span><span>11.2 GB</span></span>
+    <span class="seg"><span class="hs-label">GPU2</span><span class="badge badge-idle">idle</span></span>
+  </div>
+</div>
+
+</div>
+</body>
+</html>

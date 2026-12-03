@@ -1,0 +1,4 @@
+[workspace]
+members = ["native", "native/desktop"]
+default-members = ["native"]
+resolver = "3"

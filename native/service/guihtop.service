@@ -1,0 +1,15 @@
+[Unit]
+Description=guiHTOP headless monitoring service
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=guihtop
+Group=guihtop
+EnvironmentFile=-/etc/guihtop/web.env
+ExecStart=/usr/local/bin/guihtop --listen 127.0.0.1:17592
+Restart=on-failure
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

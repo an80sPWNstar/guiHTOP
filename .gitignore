@@ -7,3 +7,7 @@ stdout.log
 # playwright-mcp scratch output
 .playwright-mcp/
 CLAUDE.local.md
+
+/target/
+/graphify-out/
+.qmlls.ini

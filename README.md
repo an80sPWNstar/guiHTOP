@@ -2,6 +2,16 @@
 
 guiHTOP is a desktop app for Windows and Linux that shows live system metrics: CPU, memory, disks, network, GPUs and processes. It reads `/proc` on Linux machines over SSH, so the monitored machines need nothing installed except an SSH server. It also monitors the computer it runs on.
 
+## Rust / Qt preview
+
+This fork is porting the Electron desktop to Qt/QML and building a standalone headless service. The Electron app is the reference for the native views, interactions and monitoring behavior. The Tokio sampler shares telemetry between the desktop and the optional read-only browser dashboard. The native sampler uses an embedded Rust SSH client on the desktop and in headless mode. See [native build and service instructions](native/README.md).
+
+Track the port in the [desktop parity checklist](native/README.md#desktop-parity-checklist).
+
+## Electron reference
+
+The downloads and npm commands below apply to guiHTOP's original Electron implementation.
+
 ## Download
 
 From the [latest release](https://github.com/an80sPWNstar/guiHTOP/releases/latest):

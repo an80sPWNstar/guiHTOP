@@ -1,0 +1,312 @@
+{
+  "label": "Workstation",
+  "timestamp": 61000,
+  "previous": {
+    "cpu": [
+      {
+        "Name": "_Total",
+        "PercentProcessorTime": 40000000,
+        "Timestamp_Sys100NS": 134317449935222690
+      },
+      {
+        "Name": "0",
+        "PercentProcessorTime": 8000000,
+        "Timestamp_Sys100NS": 134317449935222690
+      },
+      {
+        "Name": "1",
+        "PercentProcessorTime": 20000000,
+        "Timestamp_Sys100NS": 134317449935222690
+      }
+    ],
+    "network": [
+      {
+        "Name": "Ethernet",
+        "BytesReceivedPersec": 1000,
+        "BytesSentPersec": 500
+      }
+    ],
+    "disks": [
+      {
+        "Name": "0 C: e:",
+        "DiskReadBytesPersec": 1000000,
+        "DiskWriteBytesPersec": 1000000
+      }
+    ],
+    "processes": [
+      {
+        "IDProcess": 100,
+        "Name": "chrome#2",
+        "PercentProcessorTime": 100000000,
+        "Timestamp_Sys100NS": 134317449935222690,
+        "CreatingProcessID": 4,
+        "WorkingSetPrivate": 1048576,
+        "ThreadCount": 12,
+        "Frequency_Object": 10000000,
+        "Timestamp_Object": 134317449955222690,
+        "ElapsedTime": 134317449355222690
+      }
+    ]
+  },
+  "current": {
+    "cpu": [
+      {
+        "Name": "_Total",
+        "PercentProcessorTime": 54000000,
+        "Timestamp_Sys100NS": 134317449955222690
+      },
+      {
+        "Name": "1",
+        "PercentProcessorTime": 38000000,
+        "Timestamp_Sys100NS": 134317449955222690
+      },
+      {
+        "Name": "0",
+        "PercentProcessorTime": 18000000,
+        "Timestamp_Sys100NS": 134317449955222690
+      }
+    ],
+    "os": {
+      "TotalVisibleMemorySize": 2048,
+      "FreePhysicalMemory": 512,
+      "SizeStoredInPagingFiles": 400,
+      "FreeSpaceInPagingFiles": 300
+    },
+    "network": [
+      {
+        "Name": "Ethernet",
+        "BytesReceivedPersec": 3000,
+        "BytesSentPersec": 200,
+        "PacketsReceivedPersec": 18,
+        "PacketsSentPersec": 3
+      },
+      {
+        "Name": "Wi-Fi",
+        "BytesReceivedPersec": 7777,
+        "BytesSentPersec": 1
+      }
+    ],
+    "disks": [
+      {
+        "Name": "0 C: e:",
+        "DiskReadBytesPersec": 3000000,
+        "DiskWriteBytesPersec": 1500000,
+        "DiskReadsPersec": 10,
+        "DiskWritesPersec": 4
+      },
+      {
+        "Name": "4"
+      },
+      {
+        "Name": "_Total"
+      }
+    ],
+    "processes": [
+      {
+        "IDProcess": 0,
+        "Name": "Idle",
+        "PercentProcessorTime": 99,
+        "Timestamp_Sys100NS": 134317449955222690,
+        "CreatingProcessID": 4,
+        "WorkingSetPrivate": 1048576,
+        "ThreadCount": 12,
+        "Frequency_Object": 10000000,
+        "Timestamp_Object": 134317449955222690,
+        "ElapsedTime": 134317449355222690
+      },
+      {
+        "IDProcess": 100,
+        "Name": "chrome#3",
+        "PercentProcessorTime": 150000000,
+        "Timestamp_Sys100NS": 134317449955222690,
+        "CreatingProcessID": 4,
+        "WorkingSetPrivate": 1048576,
+        "ThreadCount": 12,
+        "Frequency_Object": 10000000,
+        "Timestamp_Object": 134317449955222690,
+        "ElapsedTime": 134317449355222690
+      },
+      {
+        "IDProcess": 200,
+        "Name": "browser",
+        "PercentProcessorTime": 30000000,
+        "Timestamp_Sys100NS": 134317449955222690,
+        "CreatingProcessID": 4,
+        "WorkingSetPrivate": 1048576,
+        "ThreadCount": 12,
+        "Frequency_Object": 10000000,
+        "Timestamp_Object": 134317449955222690,
+        "ElapsedTime": 134317449355222690
+      }
+    ]
+  },
+  "statics": {
+    "hostname": "WORKSTATION",
+    "bootTimeMs": 1000,
+    "os": {
+      "Caption": "Microsoft Windows 11 Enterprise",
+      "Version": "10.0.26200",
+      "OSArchitecture": "64-bit"
+    },
+    "cpu": {
+      "Name": "Example CPU ",
+      "NumberOfCores": 2,
+      "NumberOfLogicalProcessors": 2,
+      "MaxClockSpeed": 3800
+    },
+    "volumes": [
+      {
+        "DeviceID": "C:",
+        "Size": 100,
+        "FreeSpace": 40
+      },
+      {
+        "DeviceID": "E:",
+        "Size": 100,
+        "FreeSpace": 20
+      }
+    ],
+    "ipAddresses": [
+      "fe80::1",
+      "192.168.1.100",
+      "172.16.0.11"
+    ]
+  },
+  "expected": {
+    "host": "Workstation",
+    "ok": true,
+    "error": null,
+    "ts": 61000,
+    "hostinfo": {
+      "os": "Microsoft Windows 11 Enterprise",
+      "kernel": "10.0.26200",
+      "arch": "64-bit",
+      "ip": "192.168.1.100"
+    },
+    "system": {
+      "hostname": "WORKSTATION",
+      "uptime": 60,
+      "loadAvg": null
+    },
+    "cpu": {
+      "model": "Example CPU",
+      "physicalCores": 2,
+      "logicalCores": 2,
+      "usage": 30,
+      "perCore": [
+        50,
+        10
+      ],
+      "freq": 3800,
+      "temp": null
+    },
+    "memory": {
+      "total": 2048,
+      "used": 1536,
+      "free": 512,
+      "buffers": 0,
+      "cached": 0,
+      "available": 512,
+      "percent": 75
+    },
+    "swap": {
+      "total": 400,
+      "used": 100,
+      "free": 300,
+      "percent": 25
+    },
+    "disks": [
+      {
+        "name": "C: E:",
+        "readOps": 10,
+        "readSectors": 0,
+        "writeOps": 4,
+        "writeSectors": 0,
+        "ioTicks": 0,
+        "readBps": 1000000,
+        "writeBps": 250000,
+        "capTotal": 200,
+        "capUsed": 140,
+        "capPercent": 70,
+        "mount": "C: E:"
+      },
+      {
+        "name": "disk 4",
+        "readOps": 0,
+        "readSectors": 0,
+        "writeOps": 0,
+        "writeSectors": 0,
+        "ioTicks": 0,
+        "readBps": 0,
+        "writeBps": 0,
+        "capTotal": null,
+        "capUsed": null,
+        "capPercent": null,
+        "mount": null
+      }
+    ],
+    "network": [
+      {
+        "name": "Ethernet",
+        "rxBytes": 3000,
+        "rxPkts": 18,
+        "txBytes": 200,
+        "txPkts": 3,
+        "rxBps": 1000,
+        "txBps": 0
+      },
+      {
+        "name": "Wi-Fi",
+        "rxBytes": 7777,
+        "rxPkts": 0,
+        "txBytes": 1,
+        "txPkts": 0,
+        "rxBps": 0,
+        "txBps": 0
+      }
+    ],
+    "gpus": [],
+    "procStats": {
+      "total": 2,
+      "running": 1
+    },
+    "processes": [
+      {
+        "pid": 100,
+        "ppid": 4,
+        "user": "—",
+        "cpuPercent": 250,
+        "memPercent": 50,
+        "memBytes": 1048576,
+        "state": "R",
+        "priority": 0,
+        "nice": 0,
+        "vsz": 0,
+        "rss": 1048576,
+        "elapsedSecs": 60,
+        "threads": 12,
+        "name": "chrome",
+        "args": "",
+        "command": "chrome"
+      },
+      {
+        "pid": 200,
+        "ppid": 4,
+        "user": "—",
+        "cpuPercent": 0,
+        "memPercent": 50,
+        "memBytes": 1048576,
+        "state": "S",
+        "priority": 0,
+        "nice": 0,
+        "vsz": 0,
+        "rss": 1048576,
+        "elapsedSecs": 60,
+        "threads": 12,
+        "name": "browser",
+        "args": "",
+        "command": "browser"
+      }
+    ]
+  }
+}

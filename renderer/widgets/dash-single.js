@@ -127,10 +127,6 @@ const DashSingle = (() => {
     return DashGraph.series()
   }
 
-  function fmtCtx(n) {
-    return `${Math.round(n / 1024)}k`
-  }
-
   function buildCoreGrid(root, s, count) {
     const grid = root.querySelector('[data-r="core-grid"]')
     if (!grid) return
@@ -264,23 +260,13 @@ const DashSingle = (() => {
         row.temp.classList.toggle('warn', tWarn)
         row.temp.classList.toggle('ok', g.temp != null && !tCrit && !tWarn)
 
-        const holder = g.holder
-        if (holder) {
-          const kind = holder.kind === 'llm' || holder.kind === 'sd' ? holder.kind : 'other'
-          row.badge.textContent = holder.program
-          row.badge.className = `badge badge-${kind}`
-          row.file.textContent = holder.name || ''
-          row.file.title = holder.name || ''
-          row.ctx.textContent = holder.ctx ? `· ${fmtCtx(holder.ctx)} ctx` : ''
-          row.gb.textContent = holder.vram != null ? `· ${DashGraph.fmtBytes(holder.vram)}` : ''
-        } else {
-          row.badge.textContent = 'idle'
-          row.badge.className = 'badge badge-idle'
-          row.file.textContent = ''
-          row.file.title = ''
-          row.ctx.textContent = ''
-          row.gb.textContent = ''
-        }
+        const holder = DashFormat.vramHolder(g.holder, true)
+        row.badge.textContent = holder.program
+        row.badge.className = `badge badge-${holder.kind}`
+        row.file.textContent = holder.name
+        row.file.title = holder.name
+        row.ctx.textContent = holder.context ? `· ${holder.context}` : ''
+        row.gb.textContent = holder.bytes ? `· ${holder.bytes}` : ''
       })
       const gpuHist = hist.gpu && hist.gpu.length ? hist.gpu : zeros()
       DashGraph.draw(root.querySelector('[data-r="gpu-graph"]'), [{ data: gpuHist, color: HEX.cpu }], { max: 100 })

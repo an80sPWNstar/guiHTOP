@@ -7,10 +7,6 @@ const DashMulti = (() => {
     return el.innerHTML.replace(/"/g, '&quot;') // innerHTML leaves quotes alone; values also land in attributes
   }
 
-  function fmtCtx(n) {
-    return `${Math.round(n / 1024)}k`
-  }
-
   let prevHosts = []
   let prevStates = {} // { host: 'ok' | 'error' | 'waiting' }
   let prevGpus = {} // { host: true if the card was built with GPU elements }
@@ -199,13 +195,12 @@ const DashMulti = (() => {
         if (sig !== els.holderSig) {
           els.holderSig = sig
           els.holderEl.innerHTML = gpus.map((g, i) => {
-            const h = g.holder
-            if (!h) {
+            const h = DashFormat.vramHolder(g.holder, false)
+            if (h.kind === 'idle') {
               return `<span class="seg"><span class="hs-label">GPU${i}</span> <span class="badge badge-idle">idle</span></span>`
             }
-            const kind = h.kind === 'llm' || h.kind === 'sd' ? h.kind : 'other'
-            const ctx = h.ctx ? ` <span class="sep">·</span> <span>${esc(fmtCtx(h.ctx))} ctx</span>` : ''
-            return `<span class="seg"><span class="hs-label">GPU${i}</span> <span class="badge badge-${kind}">${esc(h.program)}</span> <span class="hs-model" title="${esc(h.name || '')}">${esc(h.name || '')}</span>${ctx}</span>`
+            const ctx = h.context ? ` <span class="sep">·</span> <span>${esc(h.context)}</span>` : ''
+            return `<span class="seg"><span class="hs-label">GPU${i}</span> <span class="badge badge-${h.kind}">${esc(h.program)}</span> <span class="hs-model" title="${esc(h.name)}">${esc(h.name)}</span>${ctx}</span>`
           }).join('')
         }
       }

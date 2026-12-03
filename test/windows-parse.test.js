@@ -202,3 +202,8 @@ test('buildPayload honours the host contract and reports no load average', () =>
   assert.strictEqual(first.cpu.usage, 0)
   assert.strictEqual(first.network[0].rxBps, 0)
 })
+
+test('Windows raw samples match the shared native payload fixture', () => {
+  const { label, previous, current, statics, timestamp, expected } = require('./fixtures/windows-samples.json')
+  assert.deepStrictEqual(buildPayload(label, previous, current, statics, [], timestamp), expected)
+})

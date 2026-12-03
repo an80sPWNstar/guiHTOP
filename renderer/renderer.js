@@ -157,7 +157,8 @@ function skinModule() {
 
 function renderSysCards(container, sysData, compact, hostLabel) {
   const { mod, cls, upd } = skinModule()
-  const sig = (hostLabel || '') + '|' + state.skin
+  const swap = (mod === SysCardBars || mod === SysCard) && sysData.swap?.total > 0
+  const sig = JSON.stringify([hostLabel, state.skin, swap])
   const existing = container.querySelectorAll(cls)
   if (existing.length === 1 && container.dataset.cardSig === sig) {
     mod[upd](existing[0], sysData)
@@ -192,35 +193,6 @@ function updateHostSelect() {
 }
 
 // ── Process table sorting ──────────────────────
-const PROC_SORT_FIELDS = {
-  'PID': 'pid',
-  'USER': 'user',
-  'CPU%': 'cpuPercent',
-  'MEM%': 'memPercent',
-  'STATE': 'state',
-  'TIME': 'elapsedSecs',
-  'COMMAND': 'command',
-}
-
-function sortProcesses(processes) {
-  const { col, asc } = state.procSort
-  if (!col || !processes) return processes
-  const field = PROC_SORT_FIELDS[col]
-  if (!field) return processes
-  const sorted = [...processes].sort((a, b) => {
-    const va = a[field] != null ? a[field] : (typeof a[field] === 'string' ? '' : -Infinity)
-    const vb = b[field] != null ? b[field] : (typeof b[field] === 'string' ? '' : -Infinity)
-    if (typeof va === 'string' && typeof vb === 'string') {
-      const cmp = va.localeCompare(vb)
-      return asc ? cmp : -cmp
-    }
-    if (va < vb) return asc ? -1 : 1
-    if (va > vb) return asc ? 1 : -1
-    return 0
-  })
-  return sorted
-}
-
 // ── htop+btop dashboard ─────────────────────────
 const dashSingleEl = document.getElementById('dash-single')
 const dashMultiEl = document.getElementById('dash-multi')
@@ -333,7 +305,7 @@ function renderSingle() {
   toggle.textContent = show ? 'Hide Processes' : 'Show Processes'
   procsDiv.style.display = show ? 'block' : 'none'
   if (show) {
-    procsDiv.innerHTML = ProcessTable.render(sortProcesses(payload.processes), state.procSort)
+    procsDiv.innerHTML = ProcessTable.render(LegacyProcesses.sortProcesses(payload.processes, state.procSort), state.procSort)
   }
 }
 
@@ -454,7 +426,7 @@ document.getElementById('single-procs').addEventListener('click', (e) => {
   const th = e.target.closest('th')
   if (!th) return
   const col = th.dataset.col
-  if (!col || !PROC_SORT_FIELDS[col]) return
+  if (!col || !LegacyProcesses.canSort(col)) return
   if (state.procSort.col === col) {
     state.procSort.asc = !state.procSort.asc
   } else {
@@ -485,6 +457,12 @@ window.guiHTOP.onData((payload) => {
 })
 
 window.guiHTOP.onHostList((hosts) => {
+  for (const label of state.hosts) {
+    if (hosts.includes(label)) continue
+    delete state.data[label]
+    delete state.dash.activeDrive[label]
+    DashHistory.forget(label)
+  }
   state.hosts = hosts
   updateHostSelect()
   renderActive()
@@ -603,9 +581,6 @@ mhList.addEventListener('click', async (e) => {
 
   if (btn.classList.contains('mh-remove')) {
     await window.guiHTOP.removeHost(label)
-    delete state.data[label]
-    delete state.dash.activeDrive[label]
-    DashHistory.forget(label)
     renderHostList()
     return
   }

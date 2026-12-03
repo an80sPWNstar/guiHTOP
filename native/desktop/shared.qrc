@@ -1,0 +1,18 @@
+<RCC>
+    <qresource prefix="/guihtop">
+        <file alias="icon.png">../../assets/icon.png</file>
+        <file alias="process-rows.js">../../renderer/widgets/process-rows.js</file>
+        <file alias="dash-format.js">../../renderer/widgets/dash-format.js</file>
+        <file alias="bars-format.js">../../renderer/widgets/bars-format.js</file>
+        <file alias="gauge.js">../../renderer/widgets/gauge.js</file>
+        <file alias="corvette-format.js">../../renderer/widgets/corvette-format.js</file>
+        <file alias="legacy-processes.js">../../renderer/widgets/legacy-processes.js</file>
+        <file alias="Rajdhani-Regular.ttf">../../assets/fonts/rajdhani/Rajdhani-Regular.ttf</file>
+        <file alias="Rajdhani-Medium.ttf">../../assets/fonts/rajdhani/Rajdhani-Medium.ttf</file>
+        <file alias="Rajdhani-SemiBold.ttf">../../assets/fonts/rajdhani/Rajdhani-SemiBold.ttf</file>
+        <file alias="Rajdhani-Bold.ttf">../../assets/fonts/rajdhani/Rajdhani-Bold.ttf</file>
+        <file alias="share-tech-mono.woff2">../../assets/fonts/share-tech-mono/share-tech-mono-latin-400-normal.woff2</file>
+        <file alias="Orbitron.ttf">../../assets/fonts/Orbitron-Variable.ttf</file>
+        <file alias="DSEG14Classic-Regular.ttf">../../assets/fonts/dseg/DSEG14-Classic/DSEG14Classic-Regular.ttf</file>
+    </qresource>
+</RCC>

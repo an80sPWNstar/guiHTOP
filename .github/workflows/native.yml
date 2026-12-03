@@ -1,0 +1,93 @@
+name: Native builds
+
+on:
+  push:
+    branches: [main, rust-qt]
+    tags: ['native-v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  headless:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            platform: linux-x86_64
+            binary: guihtop
+          - runner: ubuntu-24.04-arm
+            platform: linux-arm64
+            binary: guihtop
+          - runner: macos-15
+            platform: macos-arm64
+            binary: guihtop
+          - runner: windows-2025
+            platform: windows-x86_64
+            binary: guihtop.exe
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - run: rustup update stable
+      - run: cargo +stable test --locked -p guihtop
+      - run: cargo +stable build --locked --release -p guihtop
+      - name: Archive headless service
+        shell: bash
+        env:
+          FILE: ${{ matrix.binary }}
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          "target/release/$FILE" --help
+          mkdir package
+          cp "target/release/$FILE" native/README.md LICENSE package/
+          cp -r native/service package/
+          tar -czf "guihtop-headless-$PLATFORM.tar.gz" -C package .
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: guihtop-headless-${{ matrix.platform }}
+          path: guihtop-headless-${{ matrix.platform }}.tar.gz
+          if-no-files-found: error
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            qt-arch: linux_gcc_64
+          - runner: macos-15
+            qt-arch: clang_64
+          - runner: windows-2025
+            qt-arch: win64_msvc2022_64
+    runs-on: ${{ matrix.runner }}
+    env:
+      QT_VERSION_MAJOR: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - run: rustup update stable
+      - uses: jurplel/install-qt-action@b344308e4483fc892e0d27b3cd1b173ebdd95f06 # v4.5.0
+        with:
+          version: '6.8.3'
+          arch: ${{ matrix.qt-arch }}
+      - run: cargo +stable build --locked --release -p guihtop-desktop
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/native-v')
+    needs: [headless, desktop]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          pattern: guihtop-headless-*
+          merge-multiple: true
+      - name: Publish headless archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" --verify-tag --generate-notes guihtop-headless-*.tar.gz

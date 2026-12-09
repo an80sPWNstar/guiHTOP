@@ -1,0 +1,715 @@
+/* guiHTOP - Win98 Task Manager skin.
+   A pure re-theme of the htop+btop dashboard: same DOM, same layout.
+   Colours and edges are taken from the Windows 98 system colours and the
+   Win32 DrawEdge recipes (group box = 2px etched groove, wells = EDGE_SUNKEN
+   with the dark inner tone, buttons = 4-tone raised frame). */
+
+@font-face {
+  font-family: "Pixelated MS Sans Serif";
+  src: url("../assets/fonts/ms-sans-serif/ms_sans_serif.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Pixelated MS Sans Serif";
+  src: url("../assets/fonts/ms-sans-serif/ms_sans_serif_bold.woff2") format("woff2");
+  font-weight: bold;
+  font-style: normal;
+}
+
+body.skin-win98 {
+  --w98-surface: #d4d0c8;
+  --w98-light: #ffffff;
+  --w98-face: #dfdfdf;
+  --w98-shadow: #808080;
+  --w98-dark: #404040;
+  --w98-frame: #000000;
+  --w98-navy: #000080;
+  --w98-font: "Pixelated MS Sans Serif", "MS Sans Serif", Tahoma, Arial, sans-serif;
+
+  /* DrawEdge: outer tone first, inner tone second. */
+  --w98-groove: inset 1px 1px var(--w98-shadow), inset 2px 2px var(--w98-light),
+    inset -1px -1px var(--w98-light), inset -2px -2px var(--w98-shadow);
+  --w98-well: inset 1px 1px var(--w98-shadow), inset 2px 2px var(--w98-dark),
+    inset -1px -1px var(--w98-light), inset -2px -2px var(--w98-surface);
+  --w98-raised: inset 1px 1px var(--w98-light), inset 2px 2px var(--w98-face),
+    inset -1px -1px var(--w98-frame), inset -2px -2px var(--w98-shadow);
+  --w98-pressed: inset 1px 1px var(--w98-dark), inset 2px 2px var(--w98-shadow),
+    inset -1px -1px var(--w98-light), inset -2px -2px var(--w98-face);
+  --w98-header: inset 1px 1px var(--w98-light), inset -1px -1px var(--w98-shadow);
+
+  /* LED matrix: 1px checker of dim green on black (25% coverage), lit cells
+     solid. The vertical meters stack 2px lit rows with a 1px black gap; the
+     horizontal bars use the same pattern turned 90 degrees. */
+  --w98-led:
+    repeating-linear-gradient(to bottom, transparent 0 1px, #000 1px 2px),
+    repeating-linear-gradient(to right, #008000 0 1px, transparent 1px 2px);
+  --w98-lit-v: repeating-linear-gradient(to top, #00ff00 0 2px, #000 2px 3px);
+  --w98-lit-h: repeating-linear-gradient(to right, #00ff00 0 2px, #000 2px 3px);
+
+  background: var(--w98-surface);
+  color: #000000;
+  font-family: var(--w98-font);
+  font-size: 11px;
+  font-smooth: never;
+}
+
+/* ── Dashboard palette: Task Manager green on black ── */
+body.skin-win98 .dash-root {
+  --color-cpu: #00ff00;
+  --color-gpu: #00ff00;
+  --color-mem: #00ff00;
+  --color-temp: #ffff00;
+  --color-power: #00ff00;
+  --color-clock: #00ff00;
+  --color-fan: #00ff00;
+  --color-util: #00ff00;
+  --color-net-rx: #00ff00;
+  --color-net-tx: #008000;
+  --color-disk-r: #00ff00;
+  --color-disk-w: #ffff00;
+  --color-normal: #008000;
+  --color-warning: #ffff00;
+  --color-critical: #ff0000;
+  --text-primary: #000000;
+  --text-secondary: #000000;
+  --text-dim: #808080;
+  --border-subtle: #808080;
+  --border-card: #808080;
+  --border-hover: #000000;
+  --bg-card: #d4d0c8;
+  --bg-surface: #d4d0c8;
+  --bg-surface-2: #dfdfdf;
+  --accent-glow: #ffffff;
+  --radius: 0px;
+  --radius-sm: 0px;
+  --shadow-card: none;
+  --mono: var(--w98-font);
+
+  /* Classic chart: 12px square grid, 1px aliased line, no gradient fill. */
+  --graph-grid: #008040;
+  --graph-grid-step: 12px;
+  --graph-fill: 0;
+  --graph-line-width: 1px;
+  --graph-snap: 1;
+
+  font-family: var(--w98-font);
+  font-size: 11px;
+  color: #000000;
+}
+
+body.skin-win98 .dash-root,
+body.skin-win98 .dash-root * {
+  font-family: var(--w98-font);
+  border-radius: 0;
+}
+
+/* ── Cards become group boxes with the caption on the frame ── */
+body.skin-win98 .dash-root .card,
+body.skin-win98 .dash-root .mini-card {
+  position: relative;
+  overflow: visible;
+  background: var(--w98-surface);
+  border: none;
+  box-shadow: var(--w98-groove);
+  border-radius: 0;
+  padding: 13px 10px 8px;
+}
+
+body.skin-win98 .dash-root .mini-card:hover {
+  box-shadow: var(--w98-groove);
+}
+
+body.skin-win98 .dash-root .card-head {
+  border-bottom: none;
+  box-shadow: none;
+  padding-bottom: 0;
+  margin-bottom: 8px;
+}
+
+body.skin-win98 .dash-root .card-title {
+  position: absolute;
+  top: -7px;
+  left: 9px;
+  max-width: calc(100% - 20px);
+  padding: 0 3px;
+  background: var(--w98-surface);
+  color: #000000;
+  font-size: 11px;
+  font-weight: normal;
+  line-height: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.skin-win98 .dash-root .card-val {
+  font-size: 12px;
+  font-weight: bold;
+  color: #000000;
+}
+
+body.skin-win98 .dash-root .sub {
+  color: #000000;
+  font-size: 11px;
+}
+
+body.skin-win98 .dash-root .card-val.v-cpu,
+body.skin-win98 .dash-root .card-val.v-mem,
+body.skin-win98 .dash-root .card-val.v-net,
+body.skin-win98 .dash-root .card-val.v-disk,
+body.skin-win98 .dash-root .card-val.v-temp {
+  color: #000000;
+}
+
+/* ── History graphs: sunken black well, green grid and line ── */
+body.skin-win98 .dash-root canvas.graph {
+  background: #000000;
+  border: none;
+  box-shadow: var(--w98-well);
+  border-radius: 0;
+  padding: 2px;
+}
+
+/* ── Per-core meters: LED matrix ─────────────── */
+body.skin-win98 .dash-root .core {
+  background-color: #000000;
+  background-image: var(--w98-led);
+  border: none;
+  box-shadow: var(--w98-well);
+  border-radius: 0;
+  padding: 2px;
+}
+
+body.skin-win98 .dash-root .core .fill {
+  left: 2px;
+  right: 2px;
+  bottom: 2px;
+  max-height: calc(100% - 4px);
+  background: var(--w98-lit-v);
+  opacity: 1;
+  transition: none;
+}
+
+/* Win98 meters stay green at every load, like Task Manager. */
+body.skin-win98 .dash-root .core .fill.warn,
+body.skin-win98 .dash-root .core .fill.crit {
+  background: var(--w98-lit-v) !important;
+  opacity: 1;
+}
+
+body.skin-win98 .dash-root .core .lbl {
+  top: 3px;
+  color: #00ff00;
+  font-size: 8px;
+  text-shadow: 1px 1px 0 #000000;
+}
+
+/* ── Memory / GPU / disk bars: LED matrix in a sunken well ── */
+body.skin-win98 .dash-root .bar-track {
+  background-color: #000000;
+  background-image: var(--w98-led);
+  border: none;
+  box-shadow: var(--w98-well);
+  border-radius: 0;
+  height: 12px;
+  padding: 2px;
+}
+
+body.skin-win98 .dash-root .bar-fill {
+  border-radius: 0;
+  background: var(--w98-lit-h);
+}
+
+body.skin-win98 .dash-root .bar-fill.warn,
+body.skin-win98 .dash-root .bar-fill.crit {
+  background: var(--w98-lit-h) !important;
+}
+
+body.skin-win98 .dash-root .bar-row .lbl,
+body.skin-win98 .dash-root .bar-row .num {
+  color: #000000;
+}
+
+/* ── Host strip ──────────────────────────────── */
+body.skin-win98 .dash-root .host-strip {
+  background: var(--w98-surface);
+  border: none;
+  box-shadow: var(--w98-well);
+  border-radius: 0;
+  color: #000000;
+  font-size: 11px;
+  padding: 2px 6px;
+}
+
+body.skin-win98 .dash-root .host-strip b {
+  color: #000000;
+  font-weight: bold;
+}
+
+body.skin-win98 .dash-root .host-strip .os-logo {
+  color: #000080;
+}
+
+body.skin-win98 .dash-root .host-strip .dot {
+  color: #808080;
+}
+
+/* ── Drive chips: classic push buttons ───────── */
+body.skin-win98 .dash-root .chip {
+  background: var(--w98-surface);
+  border: none;
+  box-shadow: var(--w98-raised);
+  border-radius: 0;
+  color: #000000;
+  font-size: 11px;
+}
+
+body.skin-win98 .dash-root .chip.active {
+  background: var(--w98-surface);
+  box-shadow: var(--w98-pressed);
+  color: #000000;
+}
+
+/* ── GPU rows ────────────────────────────────── */
+body.skin-win98 .dash-root .gpu-row .gname,
+body.skin-win98 .dash-root .gpu-row .gnum {
+  color: #000000;
+}
+
+body.skin-win98 .dash-root .gpu-temp.ok { color: #008000; }
+body.skin-win98 .dash-root .gpu-temp.warn { color: #808000; }
+body.skin-win98 .dash-root .gpu-temp.crit { color: #ff0000; }
+
+/* ── Legend ──────────────────────────────────── */
+body.skin-win98 .dash-root .legend {
+  color: #000000;
+}
+
+body.skin-win98 .dash-root .legend i {
+  border-radius: 0;
+  border: 1px solid #000000;
+}
+
+/* ── Process toolbar ─────────────────────────── */
+body.skin-win98 .dash-root .proc-filter {
+  background: #ffffff;
+  border: none;
+  box-shadow: var(--w98-well);
+  border-radius: 0;
+  color: #000000;
+  font-size: 11px;
+  padding: 2px 4px;
+}
+
+body.skin-win98 .dash-root .proc-filter::placeholder {
+  color: #808080;
+}
+
+body.skin-win98 .dash-root .toggle-btn,
+body.skin-win98 .dash-root .act-btn {
+  background: var(--w98-surface);
+  border: none;
+  box-shadow: var(--w98-raised);
+  border-radius: 0;
+  color: #000000;
+  font-weight: normal;
+  font-size: 11px;
+  padding: 2px 8px;
+}
+
+body.skin-win98 .dash-root .toggle-btn.on {
+  background: var(--w98-surface);
+  box-shadow: var(--w98-pressed);
+  color: #000000;
+}
+
+body.skin-win98 .dash-root .act-btn.kill,
+body.skin-win98 .dash-root .act-btn.nice {
+  color: #000000;
+}
+
+body.skin-win98 .dash-root .act-btn:disabled {
+  opacity: 1;
+  color: #808080;
+  text-shadow: 1px 1px 0 var(--w98-light);
+}
+
+/* ── Process table: classic list view ────────── */
+body.skin-win98 .dash-root table.procs {
+  background: #ffffff;
+  font-size: 11px;
+}
+
+body.skin-win98 .dash-root table.procs th {
+  height: 17px;
+  padding: 0 6px;
+  background: var(--w98-surface);
+  box-shadow: var(--w98-header);
+  color: #000000;
+  font-size: 11px;
+  font-weight: normal;
+  letter-spacing: 0;
+  border-bottom: none;
+  line-height: 17px;
+}
+
+body.skin-win98 .dash-root table.procs th.sorted {
+  color: #000000;
+  font-weight: bold;
+}
+
+body.skin-win98 .dash-root table.procs td {
+  height: 16px;
+  padding: 0 6px;
+  border-bottom: none;
+  color: #000000;
+  line-height: 16px;
+}
+
+body.skin-win98 .dash-root table.procs tr.sel {
+  background: var(--w98-navy);
+  outline: none;
+}
+
+body.skin-win98 .dash-root table.procs tr.sel td,
+body.skin-win98 .dash-root table.procs tr.sel .cmd,
+body.skin-win98 .dash-root table.procs tr.sel .tree,
+body.skin-win98 .dash-root table.procs tr.sel .cmd .args {
+  color: #ffffff;
+}
+
+body.skin-win98 .dash-root table.procs tr:hover:not(.sel) {
+  background: #efefef;
+}
+
+body.skin-win98 .dash-root table.procs tr.ctx {
+  opacity: 1;
+  color: #808080;
+}
+
+body.skin-win98 .dash-root .tree {
+  color: #808080;
+}
+
+body.skin-win98 .dash-root .cmd {
+  color: #000000;
+}
+
+body.skin-win98 .dash-root .cmd .args {
+  color: #808080;
+}
+
+body.skin-win98 .dash-root .state {
+  background: none;
+  border-radius: 0;
+  padding: 0;
+  min-width: 0;
+  font-size: 11px;
+}
+
+body.skin-win98 .dash-root .state.R { color: #008000; }
+body.skin-win98 .dash-root .state.S { color: #000000; }
+body.skin-win98 .dash-root .state.D { color: #ff0000; }
+body.skin-win98 .dash-root .state.Z,
+body.skin-win98 .dash-root .state.T { color: #808000; }
+
+body.skin-win98 .dash-root .hi-cpu { color: #ff0000; font-weight: normal; }
+body.skin-win98 .dash-root .md-cpu { color: #808000; }
+
+/* ── Multi tab mini cards ────────────────────── */
+body.skin-win98 .dash-root .mini-name {
+  font-weight: bold;
+  font-size: 12px;
+}
+
+body.skin-win98 .dash-root .mini-os,
+body.skin-win98 .dash-root .mini-foot {
+  color: #000000;
+  font-size: 11px;
+}
+
+body.skin-win98 .dash-root .mini-cpu {
+  color: #000000;
+}
+
+body.skin-win98 .dash-root .status-dot {
+  border-radius: 0;
+  background: #008000;
+  border: 1px solid #000000;
+}
+
+body.skin-win98 .dash-root .status-dot.err { background: #ff0000; }
+body.skin-win98 .dash-root .status-dot.wait { background: #808080; }
+
+/* ── Notes / errors ─────────────────────────── */
+body.skin-win98 .dash-root .dash-note,
+body.skin-win98 .dash-root .dim-note {
+  color: #000000;
+}
+
+/* ── App chrome: tab strip ──────────────────── */
+body.skin-win98 .tab-bar {
+  background: var(--w98-surface);
+  border-bottom: 1px solid var(--w98-shadow);
+  font-family: var(--w98-font);
+  padding: 4px 8px 0;
+  gap: 2px;
+  align-items: flex-end;
+}
+
+body.skin-win98 .tab-btn {
+  background: var(--w98-surface);
+  color: #000000;
+  font-family: var(--w98-font);
+  font-size: 11px;
+  font-weight: normal;
+  letter-spacing: 0;
+  text-transform: none;
+  border: none;
+  box-shadow: var(--w98-raised);
+  padding: 3px 12px;
+  margin: 3px 0 -1px;
+  position: relative;
+  z-index: 1;
+}
+
+body.skin-win98 .tab-btn:hover {
+  color: #000000;
+}
+
+body.skin-win98 .tab-btn.active {
+  color: #000000;
+  text-shadow: none;
+  background: var(--w98-surface);
+  box-shadow: inset 1px 1px var(--w98-light), inset 2px 2px var(--w98-face),
+    inset -1px 0 var(--w98-shadow), inset -2px 0 var(--w98-shadow);
+  margin-top: 0;
+  margin-bottom: -1px;
+  padding-top: 5px;
+  padding-bottom: 4px;
+  z-index: 2;
+}
+
+/* ── Combo boxes ────────────────────────────── */
+body.skin-win98 .skin-select,
+body.skin-win98 .host-select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #000000 50%),
+    linear-gradient(135deg, #000000 50%, transparent 50%);
+  background-position: right 7px center, right 3px center;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+  color: #000000;
+  border: none;
+  box-shadow: var(--w98-well);
+  border-radius: 0;
+  font-family: var(--w98-font);
+  font-size: 11px;
+  font-weight: normal;
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 2px 18px 2px 4px;
+  margin-left: 8px;
+}
+
+body.skin-win98 .skin-select option,
+body.skin-win98 .host-select option {
+  background: #ffffff;
+  color: #000000;
+}
+
+body.skin-win98 .add-host-btn,
+body.skin-win98 .claude-toggle {
+  background: var(--w98-surface);
+  color: #000000;
+  border: none;
+  box-shadow: var(--w98-raised);
+  border-radius: 0;
+  font-family: var(--w98-font);
+  font-size: 11px;
+  font-weight: normal;
+  text-transform: none;
+  letter-spacing: 0;
+  padding: 3px 10px;
+}
+
+/* ── Status bar: sunken panels ──────────────── */
+body.skin-win98 .status-bar {
+  background: var(--w98-surface);
+  border-top: 1px solid var(--w98-light);
+  box-shadow: inset 0 1px 0 var(--w98-shadow);
+  color: #000000;
+  font-family: var(--w98-font);
+  font-size: 11px;
+  height: 22px;
+  padding: 2px 3px;
+  gap: 2px;
+}
+
+body.skin-win98 .status-bar #status-text {
+  flex: 1;
+  min-width: 0;
+  padding: 0 4px;
+  line-height: 16px;
+  box-shadow: var(--w98-well);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Dialogs ────────────────────────────────── */
+body.skin-win98 .modal-overlay {
+  background: rgba(0, 0, 0, 0.30);
+  backdrop-filter: none;
+}
+
+body.skin-win98 .modal-card {
+  background: var(--w98-surface);
+  border: none;
+  box-shadow: var(--w98-raised);
+  border-radius: 0;
+  padding: 12px;
+  width: 380px;
+  color: #000000;
+}
+
+body.skin-win98 .modal-title {
+  color: #000000;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 0;
+  margin-bottom: 12px;
+}
+
+body.skin-win98 .modal-label {
+  color: #000000;
+  font-size: 11px;
+  font-weight: normal;
+  letter-spacing: 0;
+  text-transform: none;
+  margin-bottom: 8px;
+}
+
+body.skin-win98 .modal-input {
+  background: #ffffff;
+  border: none;
+  box-shadow: var(--w98-well);
+  border-radius: 0;
+  color: #000000;
+  font-size: 11px;
+  padding: 2px 4px;
+}
+
+body.skin-win98 .modal-input::placeholder {
+  color: #808080;
+}
+
+body.skin-win98 .modal-input:focus {
+  outline: 1px dotted #000000;
+  outline-offset: -4px;
+}
+
+body.skin-win98 .modal-btn,
+body.skin-win98 .mh-btn {
+  background: var(--w98-surface);
+  border: none;
+  box-shadow: var(--w98-raised);
+  border-radius: 0;
+  color: #000000;
+  font-size: 11px;
+  font-weight: normal;
+  padding: 3px 12px;
+}
+
+body.skin-win98 .modal-btn.submit,
+body.skin-win98 .modal-btn.cancel {
+  background: var(--w98-surface);
+  color: #000000;
+  font-weight: normal;
+}
+
+body.skin-win98 .modal-btn.submit {
+  font-weight: bold;
+}
+
+body.skin-win98 .modal-divider {
+  border: none;
+  border-top: 1px solid var(--w98-shadow);
+  border-bottom: 1px solid var(--w98-light);
+  margin: 8px 0;
+}
+
+body.skin-win98 .modal-error {
+  background: #ffffff;
+  border: 1px solid #ff0000;
+  border-radius: 0;
+  color: #ff0000;
+  font-size: 11px;
+}
+
+body.skin-win98 .modal-fingerprint {
+  background: var(--w98-surface);
+  border: none;
+  box-shadow: var(--w98-groove);
+  border-radius: 0;
+  padding: 8px;
+}
+
+body.skin-win98 .fp-title {
+  color: #000000;
+  font-weight: bold;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+body.skin-win98 .fp-warning {
+  color: #000000;
+  font-size: 10px;
+}
+
+body.skin-win98 .mh-row {
+  border-bottom: 1px solid var(--w98-shadow);
+  padding: 6px 0;
+}
+
+body.skin-win98 .mh-label {
+  color: #000000;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+body.skin-win98 .mh-status-ok { color: #008000; }
+body.skin-win98 .mh-status-error { color: #ff0000; }
+body.skin-win98 .mh-status-wait { color: #808080; }
+
+/* ── Scrollbars ─────────────────────────────── */
+body.skin-win98 ::-webkit-scrollbar {
+  width: 16px;
+  height: 17px;
+}
+
+body.skin-win98 ::-webkit-scrollbar-track {
+  background: var(--w98-surface);
+}
+
+body.skin-win98 ::-webkit-scrollbar-thumb {
+  background: var(--w98-surface);
+  box-shadow: var(--w98-raised);
+}
+
+body.skin-win98 ::-webkit-scrollbar-corner {
+  background: var(--w98-surface);
+}
+
+/* ── Selection ──────────────────────────────── */
+body.skin-win98 ::selection {
+  background: var(--w98-navy);
+  color: #ffffff;
+}

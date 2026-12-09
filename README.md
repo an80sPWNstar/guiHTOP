@@ -41,7 +41,7 @@ sudo apt install ./guihtop_0.7.1_amd64.deb
 ## Features
 
 - Use **Single** for one host or **Multi** for a grid of hosts.
-- Pick a skin such as **phone** for narrow screens or **vram** to see the process using the most VRAM on each GPU.
+- Pick a skin such as **phone** for narrow screens, **win98** for a Windows 98 Task Manager look, or **vram** to see the process using the most VRAM on each GPU.
 - Open the per-host process table to kill or renice processes on Linux. The table is hidden by default.
 - Enable the optional read-only web view to monitor hosts from other devices on your network.
 

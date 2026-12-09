@@ -200,7 +200,8 @@ Per poll, per host:
   `curl http://127.0.0.1:17590/claude/toggle` cycles the dock (top/bottom/off). Without the flag
   the collectors never start, the toggle button is hidden, and the endpoint reports it is disabled.
   The single switch is `CLAUDE_ENABLED` in `main.js`; it reaches the renderer as a preload arg.
-- Skin switch: `curl http://127.0.0.1:17590/skin/htop|vram|bars|gauges|corvette|phone`
+- Skin switch: `curl http://127.0.0.1:17590/skin/htop|vram|win98|bars|gauges|corvette|phone`
+- `win98` skin = the htop dash re-themed as a Windows 98 Task Manager window: same DOM and layout, group boxes with captions cut into the 2px etched frame, pixel MS Sans Serif, sunken black graph wells with the 12px `#008040` grid and 1px `#00ff00` line, LED-matrix core/bars (`#008000` dither, solid lit cells), and a raised-header list-view process table. Appearance only (`styles/win98.css`); graph colours and grid/fill/line geometry come from the `--color-*` and `--graph-*` custom properties.
 - `vram` skin = the htop dash plus a line per GPU naming the process holding the most VRAM
   (`src/collectors/gpu-holders.js`, refreshed every 5 ticks, never awaited by the tick). Linux:
   `nvidia-smi --query-compute-apps` + `/proc/<pid>/cmdline` in ONE fixed shell string; the only

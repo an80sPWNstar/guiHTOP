@@ -31,11 +31,12 @@ const state = {
   claudeSwap: null,
 }
 
-const isDash = () => state.skin === 'htop' || state.skin === 'vram'
+const isDash = () => state.skin === 'htop' || state.skin === 'vram' || state.skin === 'win98'
 
 function applySkinClass() {
   document.body.classList.toggle('skin-bars', state.skin === 'bars')
   document.body.classList.toggle('skin-corvette', state.skin === 'corvette')
+  document.body.classList.toggle('skin-win98', state.skin === 'win98')
   document.body.classList.toggle('skin-htop', isDash())
   document.body.classList.toggle('skin-vram', state.skin === 'vram')
   document.body.classList.toggle('skin-phone', state.skin === 'phone')

@@ -452,7 +452,7 @@ app.whenReady().then(() => {
         res.writeHead(500, { 'Content-Type': 'application/json' })
         res.end(JSON.stringify({ ok: false, error: String(err) }))
       }
-    } else if ((req.url === '/skin/gauges' || req.url === '/skin/bars' || req.url === '/skin/corvette' || req.url === '/skin/htop' || req.url === '/skin/vram' || req.url === '/skin/phone') && win && !win.isDestroyed()) {
+    } else if ((req.url === '/skin/gauges' || req.url === '/skin/bars' || req.url === '/skin/corvette' || req.url === '/skin/htop' || req.url === '/skin/vram' || req.url === '/skin/phone' || req.url === '/skin/win98') && win && !win.isDestroyed()) {
       const skin = req.url.split('/')[2]
       try {
         await win.webContents.executeJavaScript(

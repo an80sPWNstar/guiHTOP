@@ -3,17 +3,6 @@
 // `.card-procs` slot in the grid for it and never touches process rows itself.
 
 const DashSingle = (() => {
-  // DashGraph.draw needs literal hex (it does `color + '55'` string concat), so these
-  // mirror the --color-* custom properties dash.css defines — keep them in sync.
-  const HEX = {
-    cpu: '#4C9AFF',
-    mem: '#F5A623',
-    netRx: '#00D4AA',
-    netTx: '#7EC8E3',
-    diskR: '#FFD60A',
-    diskW: '#FF9500',
-  }
-
   function esc(str) {
     return String(str).replace(/[&<>"']/g, c => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -180,6 +169,8 @@ const DashSingle = (() => {
     const s = stateMap.get(root)
     if (!s) return
     hist = hist || {}
+    // DashGraph.draw wants literal hex; resolve the skin palette from CSS.
+    const HEX = DashGraph.palette(root)
 
     // ── Host strip ──
     const hostinfo = payload.hostinfo

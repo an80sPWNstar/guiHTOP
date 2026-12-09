@@ -207,7 +207,7 @@ const DashMulti = (() => {
 
       // CPU history graph
       if (els.canvas && hist && hist.cpu) {
-        DashGraph.draw(els.canvas, [{ data: hist.cpu, color: '#4C9AFF' }], { max: 100 })
+        DashGraph.draw(els.canvas, [{ data: hist.cpu, color: DashGraph.palette(els.canvas).cpu }], { max: 100 })
       }
     })
   }

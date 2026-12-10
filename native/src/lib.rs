@@ -12,6 +12,7 @@ mod ssh_transport;
 mod ssh_trust;
 pub use process_actions::ProcessAction;
 pub mod web;
+pub mod win_firewall;
 #[cfg(target_os = "windows")]
 mod windows;
 #[cfg(target_os = "windows")]

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import GuiHTop
 import QtQuick.Layouts
 import "qrc:/guihtop/dash-format.js" as Format
 
@@ -17,7 +18,7 @@ GridLayout {
 
     component Mono: Label {
         color: "#80ffffff"
-        font.family: "monospace"
+        font.family: Theme.mono
         font.pixelSize: 10
         textFormat: Text.PlainText
     }

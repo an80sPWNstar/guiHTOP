@@ -351,7 +351,7 @@ Dialog {
                         text: dialog.fingerprint
                         textFormat: Text.PlainText
                         wrapMode: Text.WrapAnywhere
-                        font.family: "monospace"
+                        font.family: Theme.mono
                         font.pixelSize: 11
                     }
                     Label {

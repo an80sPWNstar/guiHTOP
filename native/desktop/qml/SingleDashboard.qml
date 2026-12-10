@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import GuiHTop
 import QtQuick.Layouts
 import "qrc:/guihtop/dash-format.js" as Format
 
@@ -63,7 +64,7 @@ ColumnLayout {
 
     component Mono: Label {
         color: "#909297"
-        font.family: "monospace"
+        font.family: Theme.mono
         font.pixelSize: 11
         elide: Text.ElideRight
         textFormat: Text.PlainText

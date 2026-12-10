@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import GuiHTop
 import QtQuick.Layouts
 import "qrc:/guihtop/process-rows.js" as ProcessRows
 import "qrc:/guihtop/dash-format.js" as Format
@@ -72,7 +73,7 @@ DashboardCard {
 
     component TableLabel: Label {
         color: "#a6adb8"
-        font.family: "monospace"
+        font.family: Theme.mono
         font.pixelSize: 11
         verticalAlignment: Text.AlignVCenter
         elide: Text.ElideRight
@@ -83,7 +84,7 @@ DashboardCard {
         id: control
         property color accent: checked ? "#4c9aff" : "#909297"
         property color outline: checked ? "#32537f" : "#272b33"
-        font.family: "monospace"
+        font.family: Theme.mono
         font.pixelSize: 11
         horizontalPadding: 9
         verticalPadding: 4
@@ -125,7 +126,7 @@ DashboardCard {
                 placeholderText: "filter processes…"
                 placeholderTextColor: "#595d65"
                 color: "#ebebec"
-                font.family: "monospace"
+                font.family: Theme.mono
                 font.pixelSize: 11
                 Layout.preferredWidth: 240
                 Layout.minimumWidth: 100
@@ -250,7 +251,7 @@ DashboardCard {
                     model: [
                         String(row.process.pid), row.process.user ?? "", row.cpu.toFixed(1),
                         (row.process.memPercent ?? 0).toFixed(1), Format.fmtBytes(row.process.rss ?? row.process.memBytes ?? 0),
-                        row.process.state || "?", Format.fmtClock(row.process.elapsedSecs || 0),
+                        row.process.state || "?", row.process.elapsedSecs == null ? "—" : Format.fmtClock(row.process.elapsedSecs),
                         row.modelData.prefix + (row.process.name || row.process.command || "") + " " + (row.process.args || "")
                     ]
                     TableLabel {

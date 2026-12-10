@@ -1,9 +1,11 @@
-use cxx_qt_build::{CxxQtBuilder, QmlModule};
+use cxx_qt_build::{CxxQtBuilder, QmlFile, QmlModule};
 
 fn main() {
     let builder = CxxQtBuilder::new_qml_module(
         QmlModule::new("GuiHTop")
             .qml_file("qml/Main.qml")
+            .qml_file(QmlFile::from("qml/Theme.qml").singleton(true))
+            .qml_file("qml/Chevron.qml")
             .qml_file("qml/ManageHosts.qml")
             .qml_file("qml/DashboardCard.qml")
             .qml_file("qml/HistoryGraph.qml")

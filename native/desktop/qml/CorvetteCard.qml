@@ -31,7 +31,7 @@ Rectangle {
     FontLoader { source: "qrc:/guihtop/Rajdhani-Bold.ttf" }
     FontLoader { id: orbitron; source: "qrc:/guihtop/Orbitron.ttf" }
     FontLoader { id: digital; source: "qrc:/guihtop/DSEG14Classic-Regular.ttf" }
-    FontLoader { id: mono; source: "qrc:/guihtop/share-tech-mono.woff2" }
+    FontLoader { id: mono; source: "qrc:/guihtop/share-tech-mono.ttf" }
 
     component CardLabel: Label {
         textFormat: Text.PlainText

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import GuiHTop
 import QtQuick.Layouts
 
 Item {
@@ -15,7 +16,7 @@ Item {
     clip: true
 
     component Mono: Label {
-        font.family: "Courier New"
+        font.family: Theme.mono
         font.pixelSize: 10
         color: line.secondaryColor
         textFormat: Text.PlainText

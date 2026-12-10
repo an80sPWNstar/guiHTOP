@@ -27,7 +27,13 @@ ApplicationWindow {
     property string webAddresses: ""
     readonly property string webAddress: webAddresses.split("\n", 1)[0]
     property string webError: ""
+    // "blocked", "allowed", "none" or "unknown" (not Windows, web view off, or loopback only).
+    property string firewallState: "unknown"
+    property string firewallError: ""
+    property bool firewallBusy: false
+    readonly property bool firewallBlocked: !!webAddress && firewallState === "blocked"
     property bool showingMulti: false
+    property Item lastEditor: null
     property bool maximizedBeforeFullScreen: false
     property string skin: "htop"
     readonly property bool vramSkin: skin === "vram"
@@ -50,6 +56,24 @@ ApplicationWindow {
     function setWebEnabled(enabled) {
         webError = dashboard.setWebEnabled(enabled)
         webAddresses = dashboard.webAddresses()
+        checkFirewall()
+    }
+
+    function checkFirewall() {
+        firewallError = ""
+        if (webAddress)
+            dashboard.checkFirewall()
+        else
+            firewallState = "unknown"
+    }
+
+    Connections {
+        target: dashboard
+        function onFirewallChecked(state, error) {
+            window.firewallState = state
+            window.firewallError = error
+            window.firewallBusy = false
+        }
     }
 
     component DashboardTab: Button {
@@ -100,8 +124,16 @@ ApplicationWindow {
         refresh()
         webAddresses = dashboard.webAddresses()
         webError = dashboard.initialWebError()
+        checkFirewall()
     }
     Timer { interval: 1000; running: true; repeat: true; onTriggered: window.refresh() }
+
+    // The menu takes focus while open, so Edit actions act on the last focused text field instead.
+    onActiveFocusItemChanged: {
+        const item = activeFocusItem
+        if (item && typeof item.copy === "function" && typeof item.selectAll === "function")
+            lastEditor = item
+    }
 
     menuBar: MenuBar {
         palette.mid: "#303844"
@@ -116,6 +148,17 @@ ApplicationWindow {
         Menu {
             title: qsTr("&File")
             Action { text: qsTr("&Quit"); shortcut: StandardKey.Quit; onTriggered: window.close() }
+        }
+        Menu {
+            title: qsTr("&Edit")
+            Action { text: qsTr("&Undo"); shortcut: StandardKey.Undo; onTriggered: window.lastEditor?.undo() }
+            Action { text: qsTr("&Redo"); shortcut: StandardKey.Redo; onTriggered: window.lastEditor?.redo() }
+            MenuSeparator {}
+            Action { text: qsTr("Cu&t"); shortcut: StandardKey.Cut; onTriggered: window.lastEditor?.cut() }
+            Action { text: qsTr("&Copy"); shortcut: StandardKey.Copy; onTriggered: window.lastEditor?.copy() }
+            Action { text: qsTr("&Paste"); shortcut: StandardKey.Paste; onTriggered: window.lastEditor?.paste() }
+            MenuSeparator {}
+            Action { text: qsTr("Select &All"); shortcut: StandardKey.SelectAll; onTriggered: window.lastEditor?.selectAll() }
         }
         Menu {
             title: qsTr("&View")
@@ -199,13 +242,11 @@ ApplicationWindow {
                     font: skinPicker.font
                     color: skinPicker.hovered || skinPicker.visualFocus ? "#ebffffff" : "#80ffffff"
                 }
-                indicator: Label {
+                indicator: Chevron {
                     anchors.right: parent.right
-                    anchors.rightMargin: 8
+                    anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "⌄"
-                    font.pixelSize: 14
-                    color: "#80ffffff"
+                    color: skinPicker.hovered || skinPicker.visualFocus ? "#ebffffff" : "#80ffffff"
                 }
                 background: Rectangle {
                     color: "#09ffffff"
@@ -213,7 +254,7 @@ ApplicationWindow {
                     radius: 4
                 }
             }
-            Item { Layout.fillWidth: true }
+            Item { Layout.preferredWidth: 8 }
             Button {
                 id: manageHostsButton
                 text: qsTr("Manage Hosts")
@@ -234,16 +275,19 @@ ApplicationWindow {
             Item { Layout.preferredWidth: 8; visible: webIndicator.visible }
             Button {
                 id: webIndicator
-                readonly property color statusColor: window.webError ? "#ff4757" : "#00d4aa"
+                readonly property color statusColor: window.webError ? "#ff4757"
+                    : window.firewallBlocked ? "#ffa502" : "#00d4aa"
                 visible: !window.compactToolbar && (!!window.webAddress || !!window.webError)
-                text: window.webError ? "WEB · not running" : "WEB · " + window.webAddress.replace(/^http:\/\//, "")
+                text: window.webError ? "WEB · not running"
+                    : window.firewallBlocked ? "WEB · blocked by firewall"
+                    : "WEB · " + window.webAddress.replace(/^http:\/\//, "")
                 Layout.minimumWidth: 0
                 Layout.maximumWidth: 260
                 leftPadding: 12
                 rightPadding: 12
                 topPadding: 7
                 bottomPadding: 7
-                font.family: "monospace"
+                font.family: Theme.mono
                 font.pixelSize: 11
                 font.weight: Font.DemiBold
                 font.letterSpacing: 0.4
@@ -262,6 +306,7 @@ ApplicationWindow {
                     radius: 6
                 }
             }
+            Item { Layout.fillWidth: true }
         }
     }
 
@@ -299,7 +344,11 @@ ApplicationWindow {
         modal: true
         title: qsTr("Web view")
         standardButtons: Dialog.Close
-        onAboutToShow: window.webAddresses = dashboard.webAddresses()
+        onAboutToShow: {
+            window.webAddresses = dashboard.webAddresses()
+            if (!window.firewallBusy)
+                window.checkFirewall()
+        }
         contentItem: ColumnLayout {
             spacing: 10
             Label {
@@ -329,7 +378,7 @@ ApplicationWindow {
                     padding: 0
                     background: null
                     color: "#ebebec"
-                    font.family: "monospace"
+                    font.family: Theme.mono
                 }
             }
             Label {
@@ -338,6 +387,27 @@ ApplicationWindow {
                 wrapMode: Text.WordWrap
                 color: "#a0a2a6"
                 text: qsTr("View only. Process rows show program names without command-line arguments.")
+            }
+            Label {
+                Layout.fillWidth: true
+                visible: window.firewallBlocked || !!window.firewallError
+                wrapMode: Text.WordWrap
+                textFormat: Text.PlainText
+                color: "#ffa502"
+                text: window.firewallError || qsTr("Windows Firewall blocks other devices from reaching "
+                    + "this address. This usually happens after its prompt was closed without allowing "
+                    + "guiHTOP. Allowing it adds one rule for this port on private and domain networks "
+                    + "(never public), and needs administrator approval.")
+            }
+            Button {
+                visible: window.firewallBlocked
+                enabled: !window.firewallBusy
+                text: window.firewallBusy ? qsTr("Waiting for approval…") : qsTr("Allow Through Firewall")
+                onClicked: {
+                    window.firewallBusy = true
+                    window.firewallError = ""
+                    dashboard.allowFirewall()
+                }
             }
             Button {
                 text: window.webAddress ? qsTr("Disable Web View") : qsTr("Enable Web View")
@@ -381,12 +451,10 @@ ApplicationWindow {
                     font: hostPicker.font
                     color: "#ebebec"
                 }
-                indicator: Label {
+                indicator: Chevron {
                     anchors.right: parent.right
                     anchors.rightMargin: 10
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "⌄"
-                    font.pixelSize: 16
                     color: "#ebebec"
                 }
                 background: Rectangle {

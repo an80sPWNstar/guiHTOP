@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import GuiHTop
 import QtQuick.Layouts
 import "qrc:/guihtop/gauge.js" as Gauge
 
@@ -22,7 +23,7 @@ Rectangle {
 
     FontLoader { source: "qrc:/guihtop/Rajdhani-SemiBold.ttf"; onStatusChanged: dial.requestPaint() }
     FontLoader { source: "qrc:/guihtop/Rajdhani-Bold.ttf"; onStatusChanged: dial.requestPaint() }
-    FontLoader { id: mono; source: "qrc:/guihtop/share-tech-mono.woff2" }
+    FontLoader { id: mono; source: "qrc:/guihtop/share-tech-mono.ttf" }
 
     Canvas {
         readonly property color accent: card.accent
@@ -50,7 +51,7 @@ Rectangle {
     }
 
     component MonoLabel: CardLabel {
-        font.family: mono.name || "monospace"
+        font.family: mono.name || Theme.mono
     }
 
     component Reading: RowLayout {

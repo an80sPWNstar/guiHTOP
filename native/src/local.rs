@@ -44,7 +44,8 @@ impl Local {
                 .map_or(0.0, |elapsed| bytes as f64 / elapsed)
         };
 
-        let percent = |used: u64, total: u64| used as f64 * 100.0 / total.max(1) as f64;
+        let percent =
+            |used: u64, total: u64| (used as f64 * 1000.0 / total.max(1) as f64).round() / 10.0;
         let total = system.total_memory();
         let used = system.used_memory();
         let swap = system.total_swap();
@@ -71,7 +72,9 @@ impl Local {
             json!({"pid": process.pid().as_u32(), "ppid": process.parent().map(|p| p.as_u32()),
                 "name": name, "command": name, "args": "", "cpuPercent": process.cpu_usage(),
                 "memBytes": process.memory(), "rss": process.memory(), "memPercent": percent(process.memory(), total),
-                "vsz": process.virtual_memory(), "elapsedSecs": process.run_time()})
+                "vsz": process.virtual_memory(), "state": state_letter(process.status()),
+                // Another user's process reports start time 0 without root; its age is unknown.
+                "elapsedSecs": (process.start_time() > 0).then(|| process.run_time())})
         }).collect();
         let disks: Vec<_> = self.disks.iter().map(|disk| {
             let total = disk.total_space();
@@ -120,5 +123,16 @@ impl Local {
             "disks": disks, "network": network, "gpus": [], "processes": processes,
             "procStats": {"total": total_processes, "running": running_processes}
         })
+    }
+}
+
+fn state_letter(status: ProcessStatus) -> &'static str {
+    match status {
+        ProcessStatus::Run => "R",
+        ProcessStatus::Sleep => "S",
+        ProcessStatus::Idle => "I",
+        ProcessStatus::Stop => "T",
+        ProcessStatus::Zombie => "Z",
+        _ => "?",
     }
 }

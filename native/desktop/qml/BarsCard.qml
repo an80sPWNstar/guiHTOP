@@ -101,7 +101,8 @@ Rectangle {
                 text: (card.failed ? "◆ " + card.payload.host : card.values.model).toUpperCase()
                 wrapMode: Text.Wrap
                 font.pixelSize: Math.max(13, Math.min(20, card.contentWidth * 0.025))
-                font.weight: Font.Medium
+                // CSS asks for 500, but Chromium renders it at Semibold weight on Windows.
+                font.weight: Font.DemiBold
                 font.letterSpacing: 0.6
             }
             CardText {
@@ -123,9 +124,21 @@ Rectangle {
                 font.weight: Font.Bold
                 font.letterSpacing: 1
             }
-            RajdhaniText {
+            // Chromium draws U+1F321 as a plain Segoe UI Symbol glyph; Qt would pick the colour emoji.
+            CardText {
                 visible: !card.failed
-                text: card.values.temperature
+                Layout.alignment: Qt.AlignBaseline
+                text: "🌡 "
+                color: temperature.color
+                opacity: temperature.opacity
+                font.family: "Segoe UI Symbol"
+                font.pixelSize: temperature.font.pixelSize
+            }
+            RajdhaniText {
+                id: temperature
+                visible: !card.failed
+                Layout.alignment: Qt.AlignBaseline
+                text: card.values.temperature.replace("🌡 ", "")
                 color: card.values.temperatureColor
                 opacity: card.values.temperatureOpacity
                 font.pixelSize: Math.max(14, Math.min(20, card.contentWidth * 0.027))

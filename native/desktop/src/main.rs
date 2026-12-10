@@ -4,6 +4,7 @@ use cxx_qt_lib::{QGuiApplication, QQmlApplicationEngine, QString, QUrl};
 use guihtop::{
     Monitor, MonitorOptions, ProcessAction,
     web::{WebOptions, WebServer},
+    win_firewall,
 };
 use std::{
     future::Future,
@@ -24,6 +25,8 @@ mod qobject {
 
         include!("desktop-application.h");
         fn set_application_icon();
+        fn apply_desktop_style();
+        fn use_dark_window_frames();
         fn skin_preference() -> QString;
         fn save_skin_preference(skin: &QString);
     }
@@ -83,6 +86,15 @@ mod qobject {
         #[qinvokable]
         #[cxx_name = "updateHostPassword"]
         fn update_host_password(self: Pin<&mut Dashboard>, label: &QString, password: &QString);
+        #[qinvokable]
+        #[cxx_name = "checkFirewall"]
+        fn check_firewall(self: Pin<&mut Dashboard>);
+        #[qinvokable]
+        #[cxx_name = "allowFirewall"]
+        fn allow_firewall(self: Pin<&mut Dashboard>);
+        #[qsignal]
+        #[cxx_name = "firewallChecked"]
+        fn firewall_checked(self: Pin<&mut Dashboard>, state: QString, error: QString);
         #[qsignal]
         #[cxx_name = "hostChangeFinished"]
         fn host_change_finished(self: Pin<&mut Dashboard>, error: QString, fingerprint: QString);
@@ -185,6 +197,46 @@ impl qobject::Dashboard {
                 .update_host_password(&label, password)
                 .await
                 .map(|()| None)
+        });
+    }
+
+    fn check_firewall(self: Pin<&mut Self>) {
+        self.firewall_request(false);
+    }
+
+    fn allow_firewall(self: Pin<&mut Self>) {
+        self.firewall_request(true);
+    }
+
+    /// Checks, or with `allow` changes, the Windows Firewall rules for this exe and the web
+    /// port, then emits firewallChecked. The state is "unknown" while the web view is off or
+    /// bound to loopback, since no other device could reach it anyway.
+    fn firewall_request(self: Pin<&mut Self>, allow: bool) {
+        let desktop = DESKTOP.get().expect("desktop initialized");
+        let address = desktop.web.lock().expect("web lock").address();
+        let target = address
+            .filter(|address| !address.ip().is_loopback())
+            .zip(std::env::current_exe().ok());
+        let qt_thread = self.qt_thread();
+        desktop.runtime.spawn(async move {
+            let (state, error) = match target {
+                None => (win_firewall::FirewallState::Unknown, None),
+                Some((address, exe)) => {
+                    let exe = exe.to_string_lossy();
+                    if allow {
+                        let outcome = win_firewall::allow(&exe, address.port()).await;
+                        (outcome.state, outcome.error)
+                    } else {
+                        (win_firewall::check(&exe).await, None)
+                    }
+                }
+            };
+            let _ = qt_thread.queue(move |dashboard| {
+                dashboard.firewall_checked(
+                    QString::from(state.as_str()),
+                    QString::from(error.unwrap_or_default()),
+                );
+            });
         });
     }
 
@@ -309,6 +361,7 @@ fn main() -> Result<ExitCode, Box<dyn std::error::Error>> {
 
     let mut app = QGuiApplication::new();
     qobject::set_application_icon();
+    qobject::apply_desktop_style();
     let mut engine = QQmlApplicationEngine::new();
     let mut engine = engine.as_mut().ok_or("Unable to create QML engine")?;
     let loaded = Arc::new(AtomicBool::new(false));
@@ -323,6 +376,7 @@ fn main() -> Result<ExitCode, Box<dyn std::error::Error>> {
     if !loaded.load(Ordering::Relaxed) {
         return Err("Unable to load the guiHTOP QML window".into());
     }
+    qobject::use_dark_window_frames();
 
     let exit = app
         .as_mut()

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls.Basic
+import GuiHTop
 import "qrc:/guihtop/legacy-processes.js" as Processes
 
 Item {
@@ -165,7 +166,7 @@ Item {
                                     text: parent.parent.value
                                     textFormat: Text.PlainText
                                     color: ({ R: "#00d4aa", D: "#f5a623", Z: "#ff4757", T: "#7ec8e3" })[text] ?? "#94a3b8"
-                                    font.family: "monospace"
+                                    font.family: Theme.mono
                                     font.pixelSize: 10
                                     font.bold: true
                                 }

@@ -25,6 +25,7 @@ fn number(value: &str) -> Option<f64> {
     value.trim().parse::<f64>().ok().filter(|n| n.is_finite())
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn gpu_csv_reading(
     index: usize,
     name: &str,
@@ -32,6 +33,8 @@ pub(super) fn gpu_csv_reading(
     used: &str,
     total: &str,
     temp: &str,
+    power_draw: &str,
+    power_limit: &str,
 ) -> Value {
     gpu_reading(
         index,
@@ -40,9 +43,12 @@ pub(super) fn gpu_csv_reading(
         number(used),
         number(total),
         number(temp),
+        number(power_draw),
+        number(power_limit),
     )
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn gpu_reading(
     index: usize,
     name: &str,
@@ -50,6 +56,8 @@ pub(super) fn gpu_reading(
     used_mib: Option<f64>,
     total_mib: Option<f64>,
     temp: Option<f64>,
+    power_draw: Option<f64>,
+    power_limit: Option<f64>,
 ) -> Value {
     let name = name
         .strip_prefix("NVIDIA")
@@ -58,7 +66,8 @@ pub(super) fn gpu_reading(
         .filter(|value| !value.is_empty())
         .unwrap_or(name);
     json!({"index": index, "name": name, "util": util,
-        "memUsed": used_mib.map(mib_to_bytes), "memTotal": total_mib.map(mib_to_bytes), "temp": temp})
+        "memUsed": used_mib.map(mib_to_bytes), "memTotal": total_mib.map(mib_to_bytes), "temp": temp,
+        "powerDraw": power_draw, "powerLimit": power_limit})
 }
 
 fn mib_to_bytes(value: f64) -> f64 {
@@ -348,10 +357,20 @@ pub fn parse(
         .enumerate()
         .filter_map(|(index, row)| {
             let fields: Vec<_> = row.split(',').map(str::trim).collect();
-            let [uuid, name, util, used, total, temp] = fields.as_slice() else {
+            let [uuid, name, util, used, total, temp, power_draw, power_limit] = fields.as_slice()
+            else {
                 return None;
             };
-            let mut gpu = gpu_csv_reading(index, name, util, used, total, temp);
+            let mut gpu = gpu_csv_reading(
+                index,
+                name,
+                util,
+                used,
+                total,
+                temp,
+                power_draw,
+                power_limit,
+            );
             gpu["holder"] = json!(holders.and_then(|holders| holders.get(*uuid)));
             Some(gpu)
         })
@@ -513,8 +532,8 @@ MemAvailable: 2048 kB
 ===UPTIME===
 10.0 1.0
 ===GPU===
-GPU-a, NVIDIA Example, 20, 512, 1024, 30
-GPU-b, NVIDIA Example 2, [N/A], 16, 1024, 31
+GPU-a, NVIDIA Example, 20, 512, 1024, 30, 123.45, 250.00
+GPU-b, NVIDIA Example 2, [N/A], 16, 1024, 31, [N/A], [N/A]
 ===PROC===
 1 0 user 1.0 2.0 64 S 20 0 256 42 1 program
 ";
@@ -528,6 +547,10 @@ GPU-b, NVIDIA Example 2, [N/A], 16, 1024, 31
         assert_eq!(payload["gpus"][0]["holder"]["program"], "program");
         assert_eq!(payload["gpus"][1]["holder"]["pid"], 3);
         assert!(payload["gpus"][1]["util"].is_null());
+        assert_eq!(payload["gpus"][0]["powerDraw"], 123.45);
+        assert_eq!(payload["gpus"][0]["powerLimit"], 250.0);
+        assert!(payload["gpus"][1]["powerDraw"].is_null());
+        assert!(payload["gpus"][1]["powerLimit"].is_null());
         assert_eq!(payload["processes"][0]["rss"], 65536.0);
         assert_eq!(payload["processes"][0]["args"], "");
 

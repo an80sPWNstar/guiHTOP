@@ -14,5 +14,6 @@
         <file alias="share-tech-mono.ttf">../../assets/fonts/share-tech-mono/share-tech-mono-latin-400-normal.ttf</file>
         <file alias="Orbitron.ttf">../../assets/fonts/Orbitron-Variable.ttf</file>
         <file alias="DSEG14Classic-Regular.ttf">../../assets/fonts/dseg/DSEG14-Classic/DSEG14Classic-Regular.ttf</file>
+        <file alias="DSEG7Classic-Bold.ttf">../../assets/fonts/dseg/DSEG7-Classic/DSEG7Classic-Bold.ttf</file>
     </qresource>
 </RCC>

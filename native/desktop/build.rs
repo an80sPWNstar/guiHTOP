@@ -17,6 +17,8 @@ fn main() {
             .qml_file("qml/BarsCard.qml")
             .qml_file("qml/GaugeCard.qml")
             .qml_file("qml/CorvetteCard.qml")
+            .qml_file("qml/C4GpuCard.qml")
+            .qml_file("qml/C4Host.qml")
             .qml_file("qml/LegacyCard.qml")
             .qml_file("qml/LegacyMulti.qml")
             .qml_file("qml/LegacyProcessTable.qml"),

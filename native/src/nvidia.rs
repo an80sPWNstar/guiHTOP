@@ -61,7 +61,21 @@ fn devices(nvml: &Nvml) -> Vec<Value> {
                 .temperature(TemperatureSensor::Gpu)
                 .ok()
                 .map(f64::from);
-            let mut gpu = gpu_reading(index as usize, name.trim(), util, used, total, temp);
+            let power_draw = device.power_usage().ok().map(|mw| f64::from(mw) / 1000.0);
+            let power_limit = device
+                .enforced_power_limit()
+                .ok()
+                .map(|mw| f64::from(mw) / 1000.0);
+            let mut gpu = gpu_reading(
+                index as usize,
+                name.trim(),
+                util,
+                used,
+                total,
+                temp,
+                power_draw,
+                power_limit,
+            );
             let processes = device
                 .running_compute_processes()
                 .or_else(|err| match err {

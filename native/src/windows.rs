@@ -99,7 +99,7 @@ async fn gpus() -> Vec<Value> {
         Duration::from_secs(5),
         command("nvidia-smi")
             .args([
-                "--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu",
+                "--query-gpu=name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw,power.limit",
                 "--format=csv,noheader,nounits",
             ])
             .stdin(Stdio::null())
@@ -120,6 +120,8 @@ async fn gpus() -> Vec<Value> {
             let mut fields = row.split(',').map(str::trim);
             Some(metrics::gpu_csv_reading(
                 index,
+                fields.next()?,
+                fields.next()?,
                 fields.next()?,
                 fields.next()?,
                 fields.next()?,

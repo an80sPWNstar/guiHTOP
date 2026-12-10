@@ -107,7 +107,7 @@ while :; do
     cat /proc/net/dev
     if test "${3:-}" != local-nvml && command -v nvidia-smi >/dev/null 2>&1; then
         printf '%s\n' '===GPU==='
-        nvidia-smi --query-gpu=uuid,name,utilization.gpu,memory.used,memory.total,temperature.gpu --format=csv,noheader,nounits 2>/dev/null
+        nvidia-smi --query-gpu=uuid,name,utilization.gpu,memory.used,memory.total,temperature.gpu,power.draw,power.limit --format=csv,noheader,nounits 2>/dev/null
     fi
     printf '%s\n' '===PROC==='
     ps -eo pid=,ppid=,user:32=,pcpu=,pmem=,rss=,stat=,pri=,ni=,vsz=,etimes=,nlwp=,args= --sort=-pcpu 2>/dev/null |

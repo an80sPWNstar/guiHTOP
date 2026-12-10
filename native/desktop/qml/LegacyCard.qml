@@ -20,6 +20,6 @@ Loader {
     Component { id: gauges; GaugeCard { compact: card.compact; payload: card.payload } }
     Component {
         id: corvette
-        CorvetteCard { payload: card.payload; viewportHeight: card.viewportHeight }
+        C4Host { payload: card.payload; viewportHeight: card.viewportHeight; compact: card.compact }
     }
 }
